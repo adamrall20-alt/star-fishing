@@ -10,6 +10,7 @@ using UnityEngine.UI;
 using StarFishing.Fishing;
 using StarFishing.Player;
 using StarFishing.UI;
+using StarFishing.World;
 
 namespace StarFishing.Editor
 {
@@ -17,27 +18,38 @@ namespace StarFishing.Editor
     {
         // Style Guide Palette (VISUAL_STYLE_GUIDE.md)
         private static readonly Color InkBrown = new Color(0.29f, 0.21f, 0.18f, 1f);         // #4A352E
-        private static readonly Color CocoaWood = new Color(0.49f, 0.34f, 0.26f, 1f);        // #7D5642
-        private static readonly Color PlankWood = new Color(0.65f, 0.46f, 0.33f, 1f);
-        private static readonly Color KnitCream = new Color(0.90f, 0.83f, 0.72f, 1f);        // #E6D3B8
+        private static readonly Color CocoaWood = new Color(0.56f, 0.39f, 0.30f, 1f);
+        private static readonly Color PlankWood = new Color(0.95f, 0.88f, 0.80f, 1f);        // Light tint over warm plank texture
+        private static readonly Color KnitCream = new Color(0.95f, 0.90f, 0.82f, 1f);        // #E6D3B8 brightened
         private static readonly Color CloudCream = new Color(1.00f, 0.98f, 0.90f, 1f);       // #FFF9E6
-        private static readonly Color Terracotta = new Color(0.79f, 0.36f, 0.28f, 1f);       // #C95B48
-        private static readonly Color MeadowMoss = new Color(0.43f, 0.62f, 0.37f, 1f);       // #6E9E5E
-        private static readonly Color DeepLeaf = new Color(0.24f, 0.39f, 0.27f, 1f);         // #3D6344
-        private static readonly Color CliffSoil = new Color(0.47f, 0.35f, 0.28f, 1f);
-        private static readonly Color CobbleStone = new Color(0.74f, 0.70f, 0.76f, 1f);
-        private static readonly Color BlossomPink = new Color(1.00f, 0.64f, 0.80f, 1f);
+        private static readonly Color Terracotta = new Color(0.84f, 0.38f, 0.30f, 1f);       // #C95B48
+        private static readonly Color MeadowMoss = new Color(0.92f, 0.96f, 0.88f, 1f);       // Subtle tint over grass texture
+        private static readonly Color PineMoss = new Color(0.46f, 0.68f, 0.42f, 1f);
+        private static readonly Color DeepLeaf = new Color(0.26f, 0.46f, 0.33f, 1f);         // #3D6344
+        private static readonly Color CliffSoil = new Color(0.92f, 0.84f, 0.78f, 1f);        // Subtle tint over soil texture
+        private static readonly Color CobbleStone = new Color(0.96f, 0.94f, 0.98f, 1f);      // Subtle tint over cobble texture
+        private static readonly Color BoulderTint = new Color(0.72f, 0.70f, 0.80f, 1f);
+        private static readonly Color BlossomPink = new Color(1.00f, 0.64f, 0.82f, 1f);
+        private static readonly Color BlossomLight = new Color(1.00f, 0.80f, 0.90f, 1f);
+        private static readonly Color DomeCopper = new Color(0.40f, 0.64f, 0.66f, 1f);
+        private static readonly Color RopeTan = new Color(0.88f, 0.78f, 0.58f, 1f);
+        private static readonly Color BrassGold = new Color(0.90f, 0.72f, 0.32f, 1f);
         private static readonly Color BerryPink = new Color(1.00f, 0.43f, 0.71f, 1f);        // #FF6EB4
         private static readonly Color MintTeal = new Color(0.32f, 0.82f, 0.72f, 1f);         // #52D1B8
         private static readonly Color StarbitGold = new Color(1.00f, 0.83f, 0.28f, 1f);      // #FFD447
-        private static readonly Color WarmAmber = new Color(0.97f, 0.73f, 0.33f, 1f);        // #F7B955
+        private static readonly Color WarmAmber = new Color(0.99f, 0.78f, 0.38f, 1f);        // #F7B955
         private static readonly Color SkinPeach = new Color(1.00f, 0.86f, 0.76f, 1f);
-        private static readonly Color RosyCheek = new Color(1.00f, 0.57f, 0.64f, 1f);
-        private static readonly Color DenimBlue = new Color(0.33f, 0.48f, 0.66f, 1f);
-        private static readonly Color CloudLavender = new Color(0.84f, 0.73f, 0.96f, 1f);
-        private static readonly Color CloudPeach = new Color(1.00f, 0.80f, 0.86f, 1f);
+        private static readonly Color RosyCheek = new Color(1.00f, 0.56f, 0.65f, 1f);
+        private static readonly Color DenimBlue = new Color(0.38f, 0.54f, 0.74f, 1f);
+        private static readonly Color CoatCaramel = new Color(0.76f, 0.56f, 0.40f, 1f);
+        private static readonly Color CloudLavender = new Color(0.88f, 0.78f, 0.98f, 1f);
+        private static readonly Color CloudPeach = new Color(1.00f, 0.84f, 0.89f, 1f);
+        private static readonly Color RimWarmGold = new Color(1.00f, 0.86f, 0.64f, 1f);
+        private static readonly Color RimLavender = new Color(0.86f, 0.76f, 1.00f, 1f);
 
         private const string MatDir = "Assets/_Project/Art/Materials";
+        private const string TexDir = "Assets/_Project/Art/Textures";
+        private const string ModelDir = "Assets/_Project/Art/Models";
 
         [MenuItem("Star Fishing/Build M0 & M1 3D World_Beta Scene")]
         public static void BuildAll()
@@ -45,12 +57,12 @@ namespace StarFishing.Editor
             EnsureFolder(MatDir);
             ConfigureBuildSettings();
             Configure3DURPRenderer();
-            ConfigureAllSprites();
-            ConfigureGlobalBloom();
+            ConfigureAllArtTextures();
+            ConfigureGlobalPostProcessing();
             BuildWorldBeta3DScene();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("[M1SceneBuilder] Successfully configured 3D URP and built walkable 3D World_Beta.unity.");
+            Debug.Log("[M1SceneBuilder] Successfully built upgraded Animal Crossing-style 3D World_Beta.unity with Blender models, PBR textures, and stylized shaders.");
         }
 
         private static void EnsureFolder(string path)
@@ -101,14 +113,29 @@ namespace StarFishing.Editor
                     if (listProp.arraySize == 0) listProp.arraySize = 1;
                     listProp.GetArrayElementAtIndex(0).objectReferenceValue = renderer3D;
                 }
-                SerializedProperty defIdx = so.FindProperty("m_DefaultRendererIndex");
-                if (defIdx != null) defIdx.intValue = 0;
+                SetProp(so, "m_DefaultRendererIndex", 0);
+                // Enable Depth & Opaque textures for shoreline foam & water refraction!
+                SetProp(so, "m_RequireDepthTexture", 1);
+                SetProp(so, "m_RequireOpaqueTexture", 1);
+                SetProp(so, "m_SoftShadowsSupported", 1);
+                SetProp(so, "m_MSAA", 4);
+                SetProp(so, "m_SupportsHDR", 1);
                 so.ApplyModifiedPropertiesWithoutUndo();
                 EditorUtility.SetDirty(urpAsset);
             }
         }
 
-        private static void ConfigureAllSprites()
+        private static void SetProp(SerializedObject so, string name, int val)
+        {
+            SerializedProperty p = so.FindProperty(name);
+            if (p != null)
+            {
+                if (p.propertyType == SerializedPropertyType.Boolean) p.boolValue = val != 0;
+                else if (p.propertyType == SerializedPropertyType.Integer) p.intValue = val;
+            }
+        }
+
+        private static void ConfigureAllArtTextures()
         {
             string[] guids = AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/_Project/Art" });
             foreach (string guid in guids)
@@ -118,32 +145,62 @@ namespace StarFishing.Editor
                 if (importer == null) continue;
 
                 bool changed = false;
-                if (importer.textureType != TextureImporterType.Sprite)
+                if (path.StartsWith(TexDir))
                 {
-                    importer.textureType = TextureImporterType.Sprite;
-                    changed = true;
+                    // 3D PBR Albedo & Normal Maps
+                    bool isNormal = path.Contains("_normal");
+                    TextureImporterType desiredType = isNormal ? TextureImporterType.NormalMap : TextureImporterType.Default;
+                    if (importer.textureType != desiredType)
+                    {
+                        importer.textureType = desiredType;
+                        changed = true;
+                    }
+                    if (importer.wrapMode != TextureWrapMode.Repeat)
+                    {
+                        importer.wrapMode = TextureWrapMode.Repeat;
+                        changed = true;
+                    }
+                    if (!importer.mipmapEnabled)
+                    {
+                        importer.mipmapEnabled = true;
+                        changed = true;
+                    }
+                    if (importer.anisoLevel < 4)
+                    {
+                        importer.anisoLevel = 4;
+                        changed = true;
+                    }
                 }
-                if (importer.spriteImportMode != SpriteImportMode.Single)
+                else
                 {
-                    importer.spriteImportMode = SpriteImportMode.Single;
-                    changed = true;
-                }
-                if (!Mathf.Approximately(importer.spritePixelsPerUnit, 100f))
-                {
-                    importer.spritePixelsPerUnit = 100f;
-                    changed = true;
-                }
-                if (!importer.alphaIsTransparency)
-                {
-                    importer.alphaIsTransparency = true;
-                    changed = true;
+                    // 2D UI, Catch Cards, VFX Sprites
+                    if (importer.textureType != TextureImporterType.Sprite)
+                    {
+                        importer.textureType = TextureImporterType.Sprite;
+                        changed = true;
+                    }
+                    if (importer.spriteImportMode != SpriteImportMode.Single)
+                    {
+                        importer.spriteImportMode = SpriteImportMode.Single;
+                        changed = true;
+                    }
+                    if (!Mathf.Approximately(importer.spritePixelsPerUnit, 100f))
+                    {
+                        importer.spritePixelsPerUnit = 100f;
+                        changed = true;
+                    }
+                    if (!importer.alphaIsTransparency)
+                    {
+                        importer.alphaIsTransparency = true;
+                        changed = true;
+                    }
                 }
 
                 if (changed) importer.SaveAndReimport();
             }
         }
 
-        private static void ConfigureGlobalBloom()
+        private static void ConfigureGlobalPostProcessing()
         {
             const string profilePath = "Assets/Settings/DefaultVolumeProfile.asset";
             VolumeProfile profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(profilePath);
@@ -153,76 +210,157 @@ namespace StarFishing.Editor
                 AssetDatabase.CreateAsset(profile, profilePath);
             }
 
-            if (!profile.TryGet(out Bloom bloom))
-            {
-                bloom = profile.Add<Bloom>(true);
-            }
+            if (!profile.TryGet(out Bloom bloom)) bloom = profile.Add<Bloom>(true);
             bloom.active = true;
             bloom.threshold.overrideState = true;
-            bloom.threshold.value = 0.85f;
+            bloom.threshold.value = 1.05f;
             bloom.intensity.overrideState = true;
-            bloom.intensity.value = 0.45f;
+            bloom.intensity.value = 0.38f;
             bloom.scatter.overrideState = true;
-            bloom.scatter.value = 0.65f;
+            bloom.scatter.value = 0.62f;
+
+            if (!profile.TryGet(out Tonemapping tone)) tone = profile.Add<Tonemapping>(true);
+            tone.active = true;
+            tone.mode.overrideState = true;
+            tone.mode.value = TonemappingMode.ACES;
+
+            if (!profile.TryGet(out ColorAdjustments colorAdj)) colorAdj = profile.Add<ColorAdjustments>(true);
+            colorAdj.active = true;
+            colorAdj.postExposure.overrideState = true;
+            colorAdj.postExposure.value = 0.12f;
+            colorAdj.contrast.overrideState = true;
+            colorAdj.contrast.value = 6f;
+            colorAdj.saturation.overrideState = true;
+            colorAdj.saturation.value = 14f;
+
+            if (!profile.TryGet(out Vignette vig)) vig = profile.Add<Vignette>(true);
+            vig.active = true;
+            vig.color.overrideState = true;
+            vig.color.value = new Color(0.14f, 0.12f, 0.28f, 1f);
+            vig.intensity.overrideState = true;
+            vig.intensity.value = 0.18f;
+            vig.smoothness.overrideState = true;
+            vig.smoothness.value = 0.45f;
+
             EditorUtility.SetDirty(profile);
+        }
+
+        private static Dictionary<string, Material> CreateStylizedMaterialPalette()
+        {
+            Texture2D texGrass = LoadTex("tex_grass_meadow_albedo.png");
+            Texture2D normGrass = LoadTex("tex_grass_meadow_normal.png");
+            Texture2D texPlank = LoadTex("tex_wood_planks_albedo.png");
+            Texture2D normPlank = LoadTex("tex_wood_planks_normal.png");
+            Texture2D texBark = LoadTex("tex_wood_bark_albedo.png");
+            Texture2D normBark = LoadTex("tex_wood_bark_normal.png");
+            Texture2D texCobble = LoadTex("tex_cobblestone_albedo.png");
+            Texture2D normCobble = LoadTex("tex_cobblestone_normal.png");
+            Texture2D texSoil = LoadTex("tex_cliff_soil_albedo.png");
+            Texture2D normSoil = LoadTex("tex_cliff_soil_normal.png");
+            Texture2D texKnit = LoadTex("tex_knit_wool_albedo.png");
+            Texture2D normKnit = LoadTex("tex_knit_wool_normal.png");
+            Texture2D texStucco = LoadTex("tex_stucco_plaster_albedo.png");
+            Texture2D normStucco = LoadTex("tex_stucco_plaster_normal.png");
+            Texture2D texFoliage = LoadTex("tex_foliage_leaves_albedo.png");
+            Texture2D normFoliage = LoadTex("tex_foliage_leaves_normal.png");
+
+            var map = new Dictionary<string, Material>
+            {
+                ["Mat_MeadowMoss"]   = CreateCozyMaterial("Mat_MeadowMoss",   MeadowMoss,   texGrass,   normGrass,   0.85f, 0.15f, RimWarmGold, 0.35f),
+                ["Mat_GrassWind"]    = CreateCozyMaterial("Mat_GrassWind",    PineMoss,     texGrass,   normGrass,   0.60f, 0.15f, RimWarmGold, 0.40f, null, 0.08f, 2.1f),
+                ["Mat_DeepLeaf"]     = CreateCozyMaterial("Mat_DeepLeaf",     DeepLeaf,     texFoliage, normFoliage, 0.90f, 0.18f, RimLavender, 0.36f, null, 0.05f, 1.5f),
+                ["Mat_PineMoss"]     = CreateCozyMaterial("Mat_PineMoss",     PineMoss,     texFoliage, normFoliage, 0.85f, 0.18f, RimWarmGold, 0.42f, null, 0.05f, 1.5f),
+                ["Mat_CliffSoil"]    = CreateCozyMaterial("Mat_CliffSoil",    CliffSoil,    texSoil,    normSoil,    1.00f, 0.12f, RimLavender, 0.22f),
+                ["Mat_Cobblestone"]  = CreateCozyMaterial("Mat_Cobblestone",  CobbleStone,  texCobble,  normCobble,  1.05f, 0.24f, RimWarmGold, 0.28f),
+                ["Mat_Boulder"]      = CreateCozyMaterial("Mat_Boulder",      BoulderTint,  texStucco,  normSoil,    0.85f, 0.22f, RimLavender, 0.32f),
+                ["Mat_PierPlank"]    = CreateCozyMaterial("Mat_PierPlank",    PlankWood,    texPlank,   normPlank,   1.00f, 0.22f, RimWarmGold, 0.34f),
+                ["Mat_CocoaWood"]    = CreateCozyMaterial("Mat_CocoaWood",    CocoaWood,    texBark,    normBark,    0.95f, 0.18f, RimWarmGold, 0.30f),
+                ["Mat_Rope"]         = CreateCozyMaterial("Mat_Rope",         RopeTan,      texKnit,    normKnit,    0.85f, 0.10f, RimWarmGold, 0.30f),
+                ["Mat_Brass"]        = CreateCozyMaterial("Mat_Brass",        BrassGold,    texStucco,  normStucco,  0.35f, 0.72f, RimWarmGold, 0.55f),
+                ["Mat_StuccoCream"]  = CreateCozyMaterial("Mat_StuccoCream",  KnitCream,    texStucco,  normStucco,  0.65f, 0.16f, RimWarmGold, 0.35f),
+                ["Mat_Terracotta"]   = CreateCozyMaterial("Mat_Terracotta",   Terracotta,   texStucco,  normStucco,  0.75f, 0.22f, RimWarmGold, 0.38f),
+                ["Mat_DomeCopper"]   = CreateCozyMaterial("Mat_DomeCopper",   DomeCopper,   texStucco,  normStucco,  0.55f, 0.48f, RimLavender, 0.45f),
+                ["Mat_BlossomPink"]  = CreateCozyMaterial("Mat_BlossomPink",  BlossomPink,  texFoliage, normFoliage, 0.85f, 0.20f, RimWarmGold, 0.48f, BlossomPink * 0.08f, 0.06f, 1.7f),
+                ["Mat_BlossomLight"] = CreateCozyMaterial("Mat_BlossomLight", BlossomLight, texFoliage, normFoliage, 0.75f, 0.22f, RimWarmGold, 0.52f, BlossomLight * 0.12f, 0.06f, 1.7f),
+                ["Mat_LanternGlow"]  = CreateCozyMaterial("Mat_LanternGlow",  WarmAmber,    null,       null,        0.0f,  0.35f, RimWarmGold, 0.40f, WarmAmber * 2.4f),
+                ["Mat_StarLedgeRing"]= CreateCozyMaterial("Mat_StarLedgeRing",StarbitGold,  null,       null,        0.0f,  0.35f, RimWarmGold, 0.50f, StarbitGold * 1.9f),
+                ["Mat_CloudLavender"]= CreateCozyMaterial("Mat_CloudLavender",CloudLavender,texStucco,  null,        0.2f,  0.08f, RimLavender, 0.55f, CloudLavender * 0.28f),
+                ["Mat_CloudPeach"]   = CreateCozyMaterial("Mat_CloudPeach",   CloudPeach,   texStucco,  null,        0.2f,  0.08f, RimWarmGold, 0.55f, CloudPeach * 0.32f),
+
+                // Chibi Star-Angler tactile knit & cozy materials
+                ["Mat_ChibiSkin"]    = CreateCozyMaterial("Mat_ChibiSkin",    SkinPeach,    null,       null,        0.0f,  0.18f, RimWarmGold, 0.45f),
+                ["Mat_ChibiHair"]    = CreateCozyMaterial("Mat_ChibiHair",    InkBrown,     texBark,    normBark,    0.35f, 0.28f, RimWarmGold, 0.40f),
+                ["Mat_ChibiCheek"]   = CreateCozyMaterial("Mat_ChibiCheek",   RosyCheek,    null,       null,        0.0f,  0.15f, RimWarmGold, 0.25f),
+                ["Mat_KnitCream"]    = CreateCozyMaterial("Mat_KnitCream",    KnitCream,    texKnit,    normKnit,    0.95f, 0.12f, RimWarmGold, 0.42f),
+                ["Mat_ChibiCoat"]    = CreateCozyMaterial("Mat_ChibiCoat",    CoatCaramel,  texKnit,    normKnit,    0.75f, 0.15f, RimWarmGold, 0.42f),
+                ["Mat_ChibiDenim"]   = CreateCozyMaterial("Mat_ChibiDenim",   DenimBlue,    texKnit,    normKnit,    0.55f, 0.16f, RimLavender, 0.35f),
+                ["Mat_EyeShine"]     = CreateCozyMaterial("Mat_EyeShine",     Color.white,  null,       null,        0.0f,  0.80f, Color.white, 0.30f, Color.white * 0.8f),
+            };
+            return map;
         }
 
         private static void BuildWorldBeta3DScene()
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-            // 1. Skybox & Cozy Twilight Lighting
+            // 1. Skybox & Dreamy Muse-Dash Twilight Lighting
             Material skyMat = CreateShaderMaterial("Mat_StarlightTwilightSky", "StarFishing/StarlightTwilightSky");
             RenderSettings.skybox = skyMat;
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.56f, 0.42f, 0.86f, 1f);
-            RenderSettings.ambientEquatorColor = new Color(0.92f, 0.56f, 0.78f, 1f);
-            RenderSettings.ambientGroundColor = new Color(0.26f, 0.24f, 0.40f, 1f);
+            RenderSettings.ambientSkyColor = new Color(0.58f, 0.44f, 0.90f, 1f);
+            RenderSettings.ambientEquatorColor = new Color(0.96f, 0.58f, 0.80f, 1f);
+            RenderSettings.ambientGroundColor = new Color(0.28f, 0.24f, 0.44f, 1f);
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = new Color(0.62f, 0.42f, 0.78f, 1f);
-            RenderSettings.fogStartDistance = 28f;
-            RenderSettings.fogEndDistance = 85f;
+            RenderSettings.fogColor = new Color(0.60f, 0.40f, 0.78f, 1f);
+            RenderSettings.fogStartDistance = 32f;
+            RenderSettings.fogEndDistance = 95f;
 
             GameObject sunGo = new GameObject("TwilightMoonLight");
-            sunGo.transform.rotation = Quaternion.Euler(42f, -35f, 0f);
+            sunGo.transform.rotation = Quaternion.Euler(44f, -38f, 0f);
             Light sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional;
-            sun.color = new Color(0.96f, 0.88f, 1.00f, 1f);
-            sun.intensity = 1.15f;
+            sun.color = new Color(1.00f, 0.92f, 0.98f, 1f);
+            sun.intensity = 1.25f;
             sun.shadows = LightShadows.Soft;
-            sun.shadowStrength = 0.45f;
+            sun.shadowStrength = 0.48f;
+            sun.shadowBias = 0.04f;
+            sun.shadowNormalBias = 0.35f;
 
-            // Global Bloom Volume
+            // Global Post-Processing Volume (Bloom + ACES + Saturation + Vignette)
             GameObject volGo = new GameObject("Global Volume");
             Volume vol = volGo.AddComponent<Volume>();
             vol.isGlobal = true;
             vol.sharedProfile = AssetDatabase.LoadAssetAtPath<VolumeProfile>("Assets/Settings/DefaultVolumeProfile.asset");
 
-            // 2. Materials
-            Material matGrass = CreateLitMaterial("Mat_MeadowMoss", MeadowMoss, 0.15f);
-            Material matDeepLeaf = CreateLitMaterial("Mat_DeepLeaf", DeepLeaf, 0.15f);
-            Material matSoil = CreateLitMaterial("Mat_CliffSoil", CliffSoil, 0.10f);
-            Material matWood = CreateLitMaterial("Mat_CocoaWood", CocoaWood, 0.20f);
-            Material matPlank = CreateLitMaterial("Mat_PierPlank", PlankWood, 0.20f);
-            Material matCobble = CreateLitMaterial("Mat_Cobblestone", CobbleStone, 0.18f);
-            Material matCream = CreateLitMaterial("Mat_KnitCream", KnitCream, 0.12f);
-            Material matTerracotta = CreateLitMaterial("Mat_Terracotta", Terracotta, 0.18f);
-            Material matBlossom = CreateLitMaterial("Mat_BlossomPink", BlossomPink, 0.18f);
-            Material matGoldGlow = CreateLitMaterial("Mat_LanternGlow", WarmAmber, 0.3f, WarmAmber * 2.2f);
-            Material matStarRing = CreateLitMaterial("Mat_StarLedgeRing", StarbitGold, 0.2f, StarbitGold * 1.8f);
-            Material matCloudLav = CreateLitMaterial("Mat_CloudLavender", CloudLavender, 0.05f, CloudLavender * 0.25f);
-            Material matCloudPeach = CreateLitMaterial("Mat_CloudPeach", CloudPeach, 0.05f, CloudPeach * 0.25f);
+            // 2. Stylized PBR Material Palette
+            var mats = CreateStylizedMaterialPalette();
+
+            // 3. Upgraded Subdivided 3D Starry Water with Normal Map & Depth Shoreline Foam
             Material matWater = CreateShaderMaterial("Mat_StarryWater3D", "StarFishing/StarryWater3D");
+            matWater.SetTexture("_BumpMap", LoadTex("tex_water_normal.png"));
+            EditorUtility.SetDirty(matWater);
 
-            // 3. Expansive 3D Starry Water
-            GameObject waterGo = CreatePrimitive("StarryWater3D", PrimitiveType.Plane, null, new Vector3(12f, 0f, 0f), Vector3.zero, new Vector3(14f, 1f, 14f), matWater, false);
-            waterGo.isStatic = false;
+            GameObject waterGo = InstantiateModel("Env_WaterPlane.fbx", "StarryWater3D", null, new Vector3(12f, 0f, 0f), Vector3.zero, Vector3.one);
+            if (waterGo != null)
+            {
+                foreach (var r in waterGo.GetComponentsInChildren<Renderer>())
+                {
+                    r.sharedMaterial = matWater;
+                    r.shadowCastingMode = ShadowCastingMode.Off;
+                    r.receiveShadows = false;
+                }
+            }
+            else
+            {
+                CreatePrimitive("StarryWater3D", PrimitiveType.Plane, null, new Vector3(12f, 0f, 0f), Vector3.zero, new Vector3(14f, 1f, 14f), matWater, false);
+            }
 
-            // 4. Walkable Starlight Pier Island & Wooden Pier
+            // 4. Sculpted Walkable Starlight Pier Island, Wooden Pier & Cozy Landmarks
             GameObject worldRoot = new GameObject("StarlightPier_3DWorld");
-            BuildIslandAndPier(worldRoot.transform, matGrass, matSoil, matCobble, matWood, matPlank, matGoldGlow, matStarRing);
-            BuildLandmarksAndTrees(worldRoot.transform, matCream, matTerracotta, matWood, matGoldGlow, matBlossom, matGrass, matDeepLeaf, matCloudLav, matCloudPeach);
+            AmbientWorldAnimator ambientAnim = worldRoot.AddComponent<AmbientWorldAnimator>();
+
+            var envRefs = BuildSculptedDioramaWorld(worldRoot.transform, mats);
 
             // 5. Fishing Spot Trigger at Pier Tip
             GameObject spotGo = new GameObject("FishingSpot_PierTip");
@@ -251,28 +389,47 @@ namespace StarFishing.Editor
                 so.FindProperty("interactionRadius").floatValue = 2.8f;
             });
 
-            // 6. 3D Chibi Star-Angler Player Character + Lantern Rod
-            var playerRig = BuildStarAngler3D(matCream, matTerracotta, matWood, matGoldGlow);
+            // Wire AmbientWorldAnimator
+            WireSerialized(ambientAnim, so =>
+            {
+                so.FindProperty("lighthouseBeamPivot").objectReferenceValue = envRefs.lighthouseBeamPivot;
+                so.FindProperty("fishingLedgeRing").objectReferenceValue = envRefs.fishingLedgeRing;
+                so.FindProperty("pierLanternLight").objectReferenceValue = envRefs.pierLanternLight;
+                so.FindProperty("lighthouseLight").objectReferenceValue = envRefs.lighthouseLight;
+
+                SerializedProperty cloudsProp = so.FindProperty("driftingClouds");
+                cloudsProp.arraySize = envRefs.clouds.Count;
+                for (int i = 0; i < envRefs.clouds.Count; i++)
+                    cloudsProp.GetArrayElementAtIndex(i).objectReferenceValue = envRefs.clouds[i];
+
+                SerializedProperty fishProp = so.FindProperty("swimmingStarFish");
+                fishProp.arraySize = envRefs.starFish.Count;
+                for (int i = 0; i < envRefs.starFish.Count; i++)
+                    fishProp.GetArrayElementAtIndex(i).objectReferenceValue = envRefs.starFish[i];
+            });
+
+            // 6. Sculpted 3D Chibi Star-Angler Character + Curved Lantern Rod
+            var playerRig = BuildStarAngler3D(mats);
 
             // 7. Fishing System (3D LineRenderer + 3D Bobber + Audio + StateMachine)
             GameObject fishingRoot = new GameObject("FishingSystem");
             LineRenderer lr = fishingRoot.AddComponent<LineRenderer>();
-            lr.startWidth = 0.05f;
-            lr.endWidth = 0.03f;
+            lr.startWidth = 0.055f;
+            lr.endWidth = 0.032f;
             lr.useWorldSpace = true;
             lr.material = new Material(Shader.Find("Sprites/Default"));
-            lr.startColor = new Color(1.00f, 0.95f, 0.70f, 0.95f);
-            lr.endColor = new Color(0.99f, 0.91f, 0.71f, 0.85f);
+            lr.startColor = new Color(1.00f, 0.95f, 0.72f, 0.96f);
+            lr.endColor = new Color(0.99f, 0.91f, 0.71f, 0.88f);
 
-            GameObject bobberGo = CreatePrimitive("StarBobber3D", PrimitiveType.Sphere, fishingRoot.transform, Vector3.zero, Vector3.zero, Vector3.one * 0.36f, matStarRing, false);
+            GameObject bobberGo = CreatePrimitive("StarBobber3D", PrimitiveType.Sphere, fishingRoot.transform, Vector3.zero, Vector3.zero, Vector3.one * 0.36f, mats["Mat_StarLedgeRing"], false);
             GameObject bobberLightGo = new GameObject("BobberLight");
             bobberLightGo.transform.SetParent(bobberGo.transform, false);
             bobberLightGo.transform.localPosition = new Vector3(0f, 0.4f, 0f);
             Light bobberLight = bobberLightGo.AddComponent<Light>();
             bobberLight.type = LightType.Point;
             bobberLight.color = StarbitGold;
-            bobberLight.intensity = 2.8f;
-            bobberLight.range = 5.0f;
+            bobberLight.intensity = 3.2f;
+            bobberLight.range = 6.0f;
 
             FishingLineRenderer lineComp = fishingRoot.AddComponent<FishingLineRenderer>();
             WireSerialized(lineComp, so =>
@@ -317,7 +474,6 @@ namespace StarFishing.Editor
                 SetCatchElement(poolProp.GetArrayElementAtIndex(3), "sunken_crown_ray", "Sunken Crown Ray", StarRarity.Mythic, FishAIPattern.ShootingStarDash, 4.50f, 11.50f, 450, 6f, 1.25f, "Assets/_Project/Art/Catches/catch_sunken_crown_ray.png");
             });
 
-            // Wire PlayerController3D to FSM & FishingSpotTrigger
             WireSerialized(playerRig.controller, so =>
             {
                 so.FindProperty("fishingStateMachine").objectReferenceValue = fsm;
@@ -335,10 +491,11 @@ namespace StarFishing.Editor
             Camera cam = camGo.AddComponent<Camera>();
             cam.fieldOfView = 42f;
             cam.nearClipPlane = 0.2f;
-            cam.farClipPlane = 160f;
+            cam.farClipPlane = 180f;
             camGo.AddComponent<AudioListener>();
             UniversalAdditionalCameraData urpCam = camGo.AddComponent<UniversalAdditionalCameraData>();
             urpCam.renderPostProcessing = true;
+            urpCam.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
 
             CozyFollowCamera3D followCam = camGo.AddComponent<CozyFollowCamera3D>();
             WireSerialized(followCam, so =>
@@ -356,70 +513,44 @@ namespace StarFishing.Editor
             EditorSceneManager.SaveScene(scene, "Assets/_Project/Scenes/World_Beta.unity");
         }
 
-        private static void BuildIslandAndPier(
-            Transform parent,
-            Material matGrass,
-            Material matSoil,
-            Material matCobble,
-            Material matWood,
-            Material matPlank,
-            Material matGoldGlow,
-            Material matStarRing)
+        private class DioramaRefs
         {
-            // Main walkable grassy island top (top surface at y = 0.6)
-            CreatePrimitive("IslandGrassTop", PrimitiveType.Cube, parent, new Vector3(-4.5f, 0.35f, 0f), Vector3.zero, new Vector3(13.5f, 0.5f, 14.5f), matGrass, true);
-            // Cozy cliff skirt dipping into water
-            CreatePrimitive("IslandCliffBase", PrimitiveType.Cube, parent, new Vector3(-4.5f, -0.35f, 0f), Vector3.zero, new Vector3(14.0f, 1.1f, 15.0f), matSoil, false);
+            public Transform lighthouseBeamPivot;
+            public Transform fishingLedgeRing;
+            public Light pierLanternLight;
+            public Light lighthouseLight;
+            public List<Transform> clouds = new List<Transform>();
+            public List<Transform> starFish = new List<Transform>();
+        }
 
-            // Soft rounded grass hills around the back/edges for diorama silhouette
-            CreatePrimitive("GrassMoundNW", PrimitiveType.Sphere, parent, new Vector3(-8.5f, 0.4f, 5.2f), Vector3.zero, new Vector3(6.5f, 1.6f, 6.0f), matGrass, false);
-            CreatePrimitive("GrassMoundSW", PrimitiveType.Sphere, parent, new Vector3(-8.8f, 0.35f, -5.0f), Vector3.zero, new Vector3(6.0f, 1.4f, 5.8f), matGrass, false);
+        private static DioramaRefs BuildSculptedDioramaWorld(Transform parent, Dictionary<string, Material> mats)
+        {
+            var refs = new DioramaRefs();
 
-            // Cobblestone Town Plaza & Stepping Stones to Pier
-            for (int i = 0; i < 6; i++)
-            {
-                float x = -3.8f + i * 1.05f;
-                float zOff = (i % 2 == 0) ? 0.12f : -0.12f;
-                CreatePrimitive($"CobblePath_{i}", PrimitiveType.Cylinder, parent, new Vector3(x, 0.61f, zOff), Vector3.zero, new Vector3(1.1f, 0.03f, 1.1f), matCobble, false);
-            }
-            CreatePrimitive("PlazaCircle", PrimitiveType.Cylinder, parent, new Vector3(-3.6f, 0.605f, 0f), Vector3.zero, new Vector3(4.2f, 0.03f, 4.2f), matCobble, false);
+            // 1. Sculpted Organic Island Diorama + Clean Walkable Floor Collider
+            GameObject island = InstantiateModel("Env_StarlightIsland.fbx", "StarlightIsland_Mesh", parent, Vector3.zero, Vector3.zero, Vector3.one);
+            ApplyMaterialMap(island, mats);
+            CreateInvisibleFloor(parent, "IslandWalkCollider", new Vector3(-4.5f, 0.35f, 0f), new Vector3(13.6f, 0.5f, 14.4f));
 
-            // Walkable Wooden Pier Collider (seamless step from island y=0.6 to pier y=0.65)
-            CreatePrimitive("PierWalkCollider", PrimitiveType.Cube, parent, new Vector3(6.2f, 0.40f, 0f), Vector3.zero, new Vector3(9.4f, 0.5f, 3.8f), matPlank, true);
+            // 2. Sculpted Wooden Pier + Clean Walkable Deck Collider
+            GameObject pier = InstantiateModel("Env_WoodenPier.fbx", "WoodenPier_Mesh", parent, Vector3.zero, Vector3.zero, Vector3.one);
+            ApplyMaterialMap(pier, mats);
+            CreateInvisibleFloor(parent, "PierWalkCollider", new Vector3(6.2f, 0.40f, 0f), new Vector3(9.4f, 0.5f, 3.8f));
 
-            // Individual stylized pier planks for cozy visual detail
-            for (int i = 0; i < 15; i++)
-            {
-                float px = 1.9f + i * 0.60f;
-                CreatePrimitive($"PierPlank_{i}", PrimitiveType.Cube, parent, new Vector3(px, 0.66f, 0f), new Vector3(0f, (i % 3 - 1) * 0.8f, 0f), new Vector3(0.52f, 0.08f, 3.9f), matPlank, false);
-            }
-
-            // Chunky Pier Pilings
-            float[] postXs = { 2.4f, 5.8f, 9.8f };
-            foreach (float px in postXs)
-            {
-                CreatePrimitive($"PierPostL_{px}", PrimitiveType.Cylinder, parent, new Vector3(px, 0.4f, 1.85f), Vector3.zero, new Vector3(0.36f, 1.25f, 0.36f), matWood, false);
-                CreatePrimitive($"PierPostR_{px}", PrimitiveType.Cylinder, parent, new Vector3(px, 0.4f, -1.85f), Vector3.zero, new Vector3(0.36f, 1.25f, 0.36f), matWood, false);
-            }
-
-            // Glowing Pier Lantern Post
-            GameObject lanternPost = new GameObject("PierLanternPost");
-            lanternPost.transform.SetParent(parent, false);
-            lanternPost.transform.position = new Vector3(5.8f, 0.65f, 1.85f);
-            CreatePrimitive("PostShaft", PrimitiveType.Cylinder, lanternPost.transform, new Vector3(0f, 1.5f, 0f), Vector3.zero, new Vector3(0.18f, 1.5f, 0.18f), matWood, false);
-            CreatePrimitive("PostArm", PrimitiveType.Cube, lanternPost.transform, new Vector3(0f, 2.85f, -0.35f), Vector3.zero, new Vector3(0.14f, 0.14f, 0.85f), matWood, false);
-            CreatePrimitive("LanternOrb", PrimitiveType.Sphere, lanternPost.transform, new Vector3(0f, 2.50f, -0.68f), Vector3.zero, Vector3.one * 0.42f, matGoldGlow, false);
+            // Warm Pier Lantern Point Light right inside the sculpted hexagonal lantern
             GameObject postLightGo = new GameObject("PierLanternLight");
-            postLightGo.transform.SetParent(lanternPost.transform, false);
-            postLightGo.transform.localPosition = new Vector3(0f, 2.45f, -0.68f);
+            postLightGo.transform.SetParent(parent, false);
+            postLightGo.transform.position = new Vector3(5.8f, 3.12f, 1.16f);
             Light postLight = postLightGo.AddComponent<Light>();
             postLight.type = LightType.Point;
             postLight.color = WarmAmber;
-            postLight.intensity = 5.5f;
-            postLight.range = 10.5f;
+            postLight.intensity = 6.2f;
+            postLight.range = 12.0f;
+            refs.pierLanternLight = postLight;
 
-            // Glowing Star-Ledge Ring at Pier Tip so the player sees where to stand & fish!
-            CreatePrimitive("FishingLedgeRing", PrimitiveType.Cylinder, parent, new Vector3(9.4f, 0.71f, 0f), Vector3.zero, new Vector3(1.8f, 0.02f, 1.8f), matStarRing, false);
+            // Glowing Star-Ledge Ring at Pier Tip
+            GameObject ring = CreatePrimitive("FishingLedgeRing", PrimitiveType.Cylinder, parent, new Vector3(9.4f, 0.68f, 0f), Vector3.zero, new Vector3(1.85f, 0.025f, 1.85f), mats["Mat_StarLedgeRing"], false);
+            refs.fishingLedgeRing = ring.transform;
 
             // Invisible Guard Colliders so player stays safely on the island and pier
             CreateInvisibleWall(parent, "Wall_West", new Vector3(-11.2f, 1.8f, 0f), new Vector3(0.6f, 3.0f, 15.5f));
@@ -430,115 +561,265 @@ namespace StarFishing.Editor
             CreateInvisibleWall(parent, "Wall_PierNorth", new Vector3(6.2f, 1.8f, 2.05f), new Vector3(9.4f, 3.0f, 0.4f));
             CreateInvisibleWall(parent, "Wall_PierSouth", new Vector3(6.2f, 1.8f, -2.05f), new Vector3(9.4f, 3.0f, 0.4f));
             CreateInvisibleWall(parent, "Wall_PierTip", new Vector3(10.85f, 1.8f, 0f), new Vector3(0.4f, 3.0f, 4.4f));
-        }
 
-        private static void BuildLandmarksAndTrees(
-            Transform parent,
-            Material matCream,
-            Material matTerracotta,
-            Material matWood,
-            Material matGoldGlow,
-            Material matBlossom,
-            Material matGrass,
-            Material matDeepLeaf,
-            Material matCloudLav,
-            Material matCloudPeach)
-        {
-            // 1. Striped Red-and-Cream Lighthouse (NW Bluff)
-            GameObject lh = new GameObject("StarlightLighthouse");
-            lh.transform.SetParent(parent, false);
-            lh.transform.position = new Vector3(-6.2f, 0.6f, 4.8f);
-            CreatePrimitive("LH_Base", PrimitiveType.Cylinder, lh.transform, new Vector3(0f, 0.6f, 0f), Vector3.zero, new Vector3(2.3f, 0.6f, 2.3f), matCream, true);
-            CreatePrimitive("LH_Stripe1", PrimitiveType.Cylinder, lh.transform, new Vector3(0f, 1.6f, 0f), Vector3.zero, new Vector3(2.05f, 0.5f, 2.05f), matTerracotta, false);
-            CreatePrimitive("LH_Stripe2", PrimitiveType.Cylinder, lh.transform, new Vector3(0f, 2.6f, 0f), Vector3.zero, new Vector3(1.85f, 0.5f, 1.85f), matCream, false);
-            CreatePrimitive("LH_Stripe3", PrimitiveType.Cylinder, lh.transform, new Vector3(0f, 3.55f, 0f), Vector3.zero, new Vector3(1.65f, 0.45f, 1.65f), matTerracotta, false);
-            CreatePrimitive("LH_Gallery", PrimitiveType.Cylinder, lh.transform, new Vector3(0f, 4.15f, 0f), Vector3.zero, new Vector3(2.15f, 0.16f, 2.15f), matWood, false);
-            CreatePrimitive("LH_BeaconGlass", PrimitiveType.Cylinder, lh.transform, new Vector3(0f, 4.75f, 0f), Vector3.zero, new Vector3(1.25f, 0.48f, 1.25f), matGoldGlow, false);
-            CreatePrimitive("LH_Roof", PrimitiveType.Sphere, lh.transform, new Vector3(0f, 5.35f, 0f), Vector3.zero, new Vector3(1.75f, 1.25f, 1.75f), matTerracotta, false);
-            GameObject lhLightGo = new GameObject("LighthouseLight");
-            lhLightGo.transform.SetParent(lh.transform, false);
-            lhLightGo.transform.localPosition = new Vector3(0f, 4.8f, 0f);
-            Light lhLight = lhLightGo.AddComponent<Light>();
-            lhLight.type = LightType.Point;
-            lhLight.color = WarmAmber;
-            lhLight.intensity = 7.5f;
-            lhLight.range = 16f;
+            // 3. Sculpted Starlight Lighthouse (NW Bluff) + Rotating Volumetric Beacon Beam!
+            GameObject lh = InstantiateModel("Prop_Lighthouse.fbx", "StarlightLighthouse", parent, new Vector3(-6.2f, 0.56f, 4.8f), new Vector3(0f, 28f, 0f), Vector3.one);
+            ApplyMaterialMap(lh, mats);
+            if (lh != null)
+            {
+                CapsuleCollider lhCol = lh.AddComponent<CapsuleCollider>();
+                lhCol.center = new Vector3(0f, 2.5f, 0f);
+                lhCol.radius = 1.45f;
+                lhCol.height = 5.5f;
 
-            // 2. Pip's Cozy Observatory Dome (SW Corner)
-            GameObject obs = new GameObject("PipsObservatory");
-            obs.transform.SetParent(parent, false);
-            obs.transform.position = new Vector3(-7.2f, 0.6f, -4.4f);
-            CreatePrimitive("Obs_Wall", PrimitiveType.Cylinder, obs.transform, new Vector3(0f, 1.1f, 0f), Vector3.zero, new Vector3(3.4f, 1.1f, 3.4f), matCream, true);
-            CreatePrimitive("Obs_Dome", PrimitiveType.Sphere, obs.transform, new Vector3(0f, 2.2f, 0f), Vector3.zero, new Vector3(3.5f, 2.6f, 3.5f), matWood, false);
-            CreatePrimitive("Obs_Door", PrimitiveType.Cube, obs.transform, new Vector3(1.55f, 0.85f, 0.4f), new Vector3(0f, 15f, 0f), new Vector3(0.4f, 1.5f, 0.95f), matTerracotta, false);
-            CreatePrimitive("Obs_Window", PrimitiveType.Sphere, obs.transform, new Vector3(1.45f, 1.25f, -0.8f), Vector3.zero, new Vector3(0.45f, 0.65f, 0.65f), matGoldGlow, false);
+                GameObject lhLightGo = new GameObject("LighthouseLight");
+                lhLightGo.transform.SetParent(lh.transform, false);
+                lhLightGo.transform.localPosition = new Vector3(0f, 5.05f, 0f);
+                Light lhLight = lhLightGo.AddComponent<Light>();
+                lhLight.type = LightType.Point;
+                lhLight.color = WarmAmber;
+                lhLight.intensity = 8.5f;
+                lhLight.range = 18f;
+                refs.lighthouseLight = lhLight;
 
-            // 3. Pink Star-Blossom Trees
-            BuildBlossomTree(parent, "StarBlossomTree_A", new Vector3(-2.0f, 0.6f, 4.6f), 1.15f, matWood, matBlossom);
-            BuildBlossomTree(parent, "StarBlossomTree_B", new Vector3(-2.6f, 0.6f, -4.8f), 0.95f, matWood, matBlossom);
+                // Rotating Volumetric Beacon Cone (soft & subtle, sweeping out over the starry sea)
+                Material beamMat = CreateShaderMaterial("Mat_LighthouseBeam", "StarFishing/LighthouseBeam");
+                GameObject beamPivot = new GameObject("LighthouseBeamPivot");
+                beamPivot.transform.SetParent(lh.transform, false);
+                beamPivot.transform.localPosition = new Vector3(0f, 5.05f, 0f);
+                beamPivot.transform.localRotation = Quaternion.Euler(0f, -25f, 0f);
+                GameObject beamCone = CreatePrimitive("BeamCone", PrimitiveType.Cylinder, beamPivot.transform, new Vector3(4.8f, -0.3f, 0f), new Vector3(0f, 0f, -86f), new Vector3(1.1f, 4.5f, 1.1f), beamMat, false);
+                beamCone.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+                refs.lighthouseBeamPivot = beamPivot.transform;
+            }
 
-            // 4. Plump Pine Trees
-            BuildPineTree(parent, "PineTree_1", new Vector3(-9.2f, 0.6f, 1.5f), 1.1f, matWood, matGrass, matDeepLeaf);
-            BuildPineTree(parent, "PineTree_2", new Vector3(-9.5f, 0.6f, -1.8f), 0.95f, matWood, matGrass, matDeepLeaf);
-            BuildPineTree(parent, "PineTree_3", new Vector3(0.2f, 0.6f, 5.2f), 0.85f, matWood, matGrass, matDeepLeaf);
-            BuildPineTree(parent, "PineTree_4", new Vector3(0.1f, 0.6f, -5.0f), 0.90f, matWood, matGrass, matDeepLeaf);
+            // 4. Pip's Sculpted Cozy Observatory Dome (SW Corner)
+            GameObject obs = InstantiateModel("Prop_Observatory.fbx", "PipsObservatory", parent, new Vector3(-7.2f, 0.56f, -4.4f), new Vector3(0f, -24f, 0f), Vector3.one);
+            ApplyMaterialMap(obs, mats);
+            if (obs != null)
+            {
+                CapsuleCollider obsCol = obs.AddComponent<CapsuleCollider>();
+                obsCol.center = new Vector3(0f, 1.8f, 0f);
+                obsCol.radius = 1.9f;
+                obsCol.height = 4.0f;
 
-            // 5. Cozy Details (Stump, Bench, Daisies)
-            CreatePrimitive("MossyStump", PrimitiveType.Cylinder, parent, new Vector3(-0.2f, 0.85f, -2.5f), Vector3.zero, new Vector3(0.85f, 0.30f, 0.85f), matWood, true);
-            CreatePrimitive("PierBenchSeat", PrimitiveType.Cube, parent, new Vector3(-1.2f, 1.0f, 2.7f), new Vector3(0f, -18f, 0f), new Vector3(1.6f, 0.18f, 0.65f), matWood, true);
+                GameObject obsLightGo = new GameObject("ObservatoryWindowLight");
+                obsLightGo.transform.SetParent(obs.transform, false);
+                obsLightGo.transform.localPosition = new Vector3(2.1f, 1.3f, 0.2f);
+                Light obsLight = obsLightGo.AddComponent<Light>();
+                obsLight.type = LightType.Point;
+                obsLight.color = WarmAmber;
+                obsLight.intensity = 3.5f;
+                obsLight.range = 8.0f;
+            }
 
+            // 5. Lush Pink Star-Blossom Trees
+            var blossomSpecs = new (string name, Vector3 pos, float rotY, float scale)[]
+            {
+                ("StarBlossomTree_A", new Vector3(-2.1f, 0.58f, 4.7f), 25f, 1.15f),
+                ("StarBlossomTree_B", new Vector3(-2.6f, 0.58f, -4.8f), 140f, 1.00f),
+                ("StarBlossomTree_C", new Vector3(-8.8f, 0.58f, 0.4f), -40f, 0.92f),
+            };
+            foreach (var b in blossomSpecs)
+            {
+                GameObject t = InstantiateModel("Prop_BlossomTree.fbx", b.name, parent, b.pos, new Vector3(0f, b.rotY, 0f), Vector3.one * b.scale);
+                ApplyMaterialMap(t, mats);
+                if (t != null)
+                {
+                    CapsuleCollider col = t.AddComponent<CapsuleCollider>();
+                    col.center = new Vector3(0f, 1.0f, 0f);
+                    col.radius = 0.45f;
+                    col.height = 2.0f;
+                }
+            }
+
+            // 6. Plump Scalloped Pine Trees
+            var pineMats = new Dictionary<string, Material>(mats)
+            {
+                ["Mat_MeadowMoss"] = mats["Mat_PineMoss"]
+            };
+            var pineSpecs = new (string name, Vector3 pos, float rotY, float scale)[]
+            {
+                ("PineTree_1", new Vector3(-9.3f, 0.58f, 2.8f), 15f, 1.12f),
+                ("PineTree_2", new Vector3(-9.4f, 0.58f, -2.0f), 85f, 0.98f),
+                ("PineTree_3", new Vector3(0.4f, 0.58f, 5.2f), 210f, 0.90f),
+                ("PineTree_4", new Vector3(0.3f, 0.58f, -5.0f), 45f, 0.95f),
+                ("PineTree_5", new Vector3(-4.5f, 0.58f, -5.8f), 120f, 0.85f),
+            };
+            foreach (var p in pineSpecs)
+            {
+                GameObject t = InstantiateModel("Prop_PineTree.fbx", p.name, parent, p.pos, new Vector3(0f, p.rotY, 0f), Vector3.one * p.scale);
+                ApplyMaterialMap(t, pineMats);
+                if (t != null)
+                {
+                    CapsuleCollider col = t.AddComponent<CapsuleCollider>();
+                    col.center = new Vector3(0f, 1.0f, 0f);
+                    col.radius = 0.40f;
+                    col.height = 2.0f;
+                }
+            }
+
+            // 7. Cozy Props (Mossy Stump with Toadstool, Park Bench)
+            GameObject stump = InstantiateModel("Prop_MossyStump.fbx", "MossyStump", parent, new Vector3(-0.2f, 0.59f, -2.5f), new Vector3(0f, 35f, 0f), Vector3.one * 1.05f);
+            ApplyMaterialMap(stump, mats);
+            if (stump != null) stump.AddComponent<SphereCollider>().radius = 0.5f;
+
+            GameObject bench = InstantiateModel("Prop_WoodBench.fbx", "PierBench", parent, new Vector3(-1.3f, 0.59f, 2.8f), new Vector3(0f, -20f, 0f), Vector3.one);
+            ApplyMaterialMap(bench, mats);
+            if (bench != null)
+            {
+                BoxCollider bc = bench.AddComponent<BoxCollider>();
+                bc.center = new Vector3(0f, 0.45f, 0f);
+                bc.size = new Vector3(1.65f, 0.9f, 0.7f);
+            }
+
+            // 8. Scattered 3D Daisy Clusters & Wind-Swaying Grass Tufts
             Vector3[] daisySpots =
             {
-                new Vector3(-1.0f, 0.65f, 2.0f), new Vector3(-0.5f, 0.65f, 3.3f),
-                new Vector3(-3.2f, 0.65f, -2.8f), new Vector3(0.4f, 0.65f, -2.8f),
-                new Vector3(-5.0f, 0.65f, 1.8f), new Vector3(-4.2f, 0.65f, -3.5f)
+                new Vector3(-0.9f, 0.60f, 2.0f), new Vector3(-0.4f, 0.60f, 3.4f),
+                new Vector3(-3.2f, 0.60f, -2.8f), new Vector3(0.5f, 0.60f, -2.9f),
+                new Vector3(-5.0f, 0.60f, 2.2f), new Vector3(-4.2f, 0.60f, -3.5f),
+                new Vector3(-6.8f, 0.60f, 2.5f), new Vector3(-1.4f, 0.60f, -3.9f),
+                new Vector3(0.9f, 0.60f, 3.5f), new Vector3(-4.8f, 0.60f, 5.4f),
             };
             for (int i = 0; i < daisySpots.Length; i++)
             {
-                CreatePrimitive($"Daisy_{i}", PrimitiveType.Sphere, parent, daisySpots[i], Vector3.zero, new Vector3(0.28f, 0.12f, 0.28f), matCream, false);
-                CreatePrimitive($"DaisyCore_{i}", PrimitiveType.Sphere, parent, daisySpots[i] + new Vector3(0f, 0.05f, 0f), Vector3.zero, new Vector3(0.12f, 0.08f, 0.12f), matGoldGlow, false);
+                GameObject d = InstantiateModel("Prop_DaisyCluster.fbx", $"DaisyCluster_{i}", parent, daisySpots[i], new Vector3(0f, i * 47f, 0f), Vector3.one * (0.95f + (i % 3) * 0.15f));
+                ApplyMaterialMap(d, mats);
             }
 
-            // 6. Pillowy 3D Clouds Floating Over the Twilight Horizon
-            BuildCloudCluster(parent, "Cloud_1", new Vector3(24f, 9.5f, 12f), 1.4f, matCloudLav);
-            BuildCloudCluster(parent, "Cloud_2", new Vector3(30f, 6.5f, -6f), 1.7f, matCloudPeach);
-            BuildCloudCluster(parent, "Cloud_3", new Vector3(20f, 11.0f, -15f), 1.25f, matCloudLav);
-            BuildCloudCluster(parent, "Cloud_4", new Vector3(10f, 12.5f, 18f), 1.5f, matCloudPeach);
+            var tuftMats = new Dictionary<string, Material>(mats) { ["Mat_MeadowMoss"] = mats["Mat_GrassWind"] };
+            Vector3[] tuftSpots =
+            {
+                new Vector3(-0.2f, 0.59f, 2.6f), new Vector3(-2.6f, 0.59f, 3.4f), new Vector3(-4.2f, 0.59f, 3.9f),
+                new Vector3(-7.6f, 0.59f, 2.0f), new Vector3(-8.0f, 0.59f, -1.2f), new Vector3(-5.2f, 0.59f, -3.6f),
+                new Vector3(-2.2f, 0.59f, -3.4f), new Vector3(0.8f, 0.59f, -3.6f), new Vector3(1.1f, 0.59f, 2.4f),
+                new Vector3(-0.6f, 0.59f, 4.4f), new Vector3(-3.8f, 0.59f, 5.8f), new Vector3(-7.8f, 0.59f, 4.2f),
+                new Vector3(-5.8f, 0.59f, -5.8f), new Vector3(-1.4f, 0.59f, -5.5f), new Vector3(1.2f, 0.59f, -2.0f),
+                new Vector3(-6.2f, 0.59f, 0.6f), new Vector3(-7.2f, 0.59f, -1.8f), new Vector3(-3.4f, 0.59f, 2.5f),
+            };
+            for (int i = 0; i < tuftSpots.Length; i++)
+            {
+                GameObject g = InstantiateModel("Prop_GrassTuft.fbx", $"GrassTuft_{i}", parent, tuftSpots[i], new Vector3(0f, i * 63f, 0f), Vector3.one * (0.9f + (i % 3) * 0.25f));
+                ApplyMaterialMap(g, tuftMats);
+            }
+
+            // 9. Pillowy Sculpted 3D Clouds Floating Over the Twilight Horizon
+            var cloudSpecs = new (Vector3 pos, float scale, bool peach, float rotY)[]
+            {
+                (new Vector3(24f, 9.2f, 12f), 1.45f, false, 15f),
+                (new Vector3(32f, 6.2f, -5f), 1.85f, true, -20f),
+                (new Vector3(21f, 11.2f, -16f), 1.35f, false, 40f),
+                (new Vector3(11f, 12.6f, 19f), 1.55f, true, -10f),
+                (new Vector3(36f, 10.5f, 22f), 2.10f, false, 30f),
+                (new Vector3(28f, 7.8f, -24f), 1.60f, true, 5f),
+            };
+            for (int i = 0; i < cloudSpecs.Length; i++)
+            {
+                var c = cloudSpecs[i];
+                GameObject cl = InstantiateModel("Prop_FluffyCloud.fbx", $"Cloud_{i}", parent, c.pos, new Vector3(0f, c.rotY, 0f), Vector3.one * c.scale);
+                var cMat = c.peach ? mats["Mat_CloudPeach"] : mats["Mat_CloudLavender"];
+                if (cl != null)
+                {
+                    foreach (var r in cl.GetComponentsInChildren<Renderer>())
+                    {
+                        r.sharedMaterial = cMat;
+                        r.shadowCastingMode = ShadowCastingMode.Off;
+                    }
+                    refs.clouds.Add(cl.transform);
+                }
+            }
+
+            // 10. Ambient Glowing Star-Fish Silhouettes lazily swimming near the pier
+            Vector3[] fishCenters =
+            {
+                new Vector3(14.5f, -0.18f, 3.2f),
+                new Vector3(17.2f, -0.22f, -2.8f),
+                new Vector3(12.2f, -0.16f, -4.5f),
+                new Vector3(19.0f, -0.20f, 1.5f),
+            };
+            for (int i = 0; i < fishCenters.Length; i++)
+            {
+                GameObject fish = CreatePrimitive($"AmbientStarFish_{i}", PrimitiveType.Sphere, parent, fishCenters[i], Vector3.zero, new Vector3(0.28f, 0.14f, 0.62f), mats["Mat_StarLedgeRing"], false);
+                refs.starFish.Add(fish.transform);
+            }
+
+            // 11. Cozy Ambient Particle Systems (Twinkling Fireflies / Stardust + Falling Blossom Petals)
+            BuildAmbientParticles(parent);
+
+            return refs;
         }
 
-        private static void BuildBlossomTree(Transform parent, string name, Vector3 pos, float scale, Material matWood, Material matBlossom)
+        private static void BuildAmbientParticles(Transform parent)
         {
-            GameObject tree = new GameObject(name);
-            tree.transform.SetParent(parent, false);
-            tree.transform.position = pos;
-            tree.transform.localScale = Vector3.one * scale;
-            CreatePrimitive("Trunk", PrimitiveType.Cylinder, tree.transform, new Vector3(0f, 1.0f, 0f), Vector3.zero, new Vector3(0.55f, 1.0f, 0.55f), matWood, true);
-            CreatePrimitive("CanopyCenter", PrimitiveType.Sphere, tree.transform, new Vector3(0f, 2.5f, 0f), Vector3.zero, new Vector3(2.3f, 1.9f, 2.3f), matBlossom, false);
-            CreatePrimitive("CanopyPuff1", PrimitiveType.Sphere, tree.transform, new Vector3(0.85f, 2.2f, 0.4f), Vector3.zero, new Vector3(1.5f, 1.35f, 1.5f), matBlossom, false);
-            CreatePrimitive("CanopyPuff2", PrimitiveType.Sphere, tree.transform, new Vector3(-0.8f, 2.25f, -0.35f), Vector3.zero, new Vector3(1.6f, 1.4f, 1.6f), matBlossom, false);
-        }
+            Shader particleShader = Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? Shader.Find("Sprites/Default");
+            Material sparkleMat = AssetDatabase.LoadAssetAtPath<Material>($"{MatDir}/Mat_ParticleStardust.mat");
+            if (sparkleMat == null)
+            {
+                sparkleMat = new Material(particleShader);
+                AssetDatabase.CreateAsset(sparkleMat, $"{MatDir}/Mat_ParticleStardust.mat");
+            }
+            sparkleMat.shader = particleShader;
+            sparkleMat.mainTexture = LoadTexFromPath("Assets/_Project/Art/VFX/vfx_sparkle_4pt.png");
+            sparkleMat.SetColor("_BaseColor", new Color(1f, 0.94f, 0.65f, 0.9f));
+            EditorUtility.SetDirty(sparkleMat);
 
-        private static void BuildPineTree(Transform parent, string name, Vector3 pos, float scale, Material matWood, Material matGrass, Material matDeepLeaf)
-        {
-            GameObject tree = new GameObject(name);
-            tree.transform.SetParent(parent, false);
-            tree.transform.position = pos;
-            tree.transform.localScale = Vector3.one * scale;
-            CreatePrimitive("Trunk", PrimitiveType.Cylinder, tree.transform, new Vector3(0f, 0.7f, 0f), Vector3.zero, new Vector3(0.45f, 0.7f, 0.45f), matWood, true);
-            CreatePrimitive("Tier1", PrimitiveType.Sphere, tree.transform, new Vector3(0f, 1.65f, 0f), Vector3.zero, new Vector3(2.1f, 1.3f, 2.1f), matDeepLeaf, false);
-            CreatePrimitive("Tier2", PrimitiveType.Sphere, tree.transform, new Vector3(0f, 2.55f, 0f), Vector3.zero, new Vector3(1.6f, 1.2f, 1.6f), matGrass, false);
-            CreatePrimitive("Tier3", PrimitiveType.Sphere, tree.transform, new Vector3(0f, 3.35f, 0f), Vector3.zero, new Vector3(1.0f, 1.0f, 1.0f), matGrass, false);
-        }
+            // Firefly / Stardust Motes
+            GameObject firefliesGo = new GameObject("StardustFireflies_VFX");
+            firefliesGo.transform.SetParent(parent, false);
+            firefliesGo.transform.position = new Vector3(1.5f, 2.6f, 0f);
+            ParticleSystem ps = firefliesGo.AddComponent<ParticleSystem>();
+            var main = ps.main;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(4.0f, 7.5f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.15f, 0.45f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.10f, 0.24f);
+            main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.92f, 0.52f, 0.85f), new Color(0.42f, 0.94f, 1f, 0.85f));
+            main.maxParticles = 60;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            var emission = ps.emission;
+            emission.rateOverTime = 8f;
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            shape.scale = new Vector3(22f, 4.5f, 16f);
+            var noise = ps.noise;
+            noise.enabled = true;
+            noise.strength = 0.45f;
+            noise.frequency = 0.35f;
+            var psr = firefliesGo.GetComponent<ParticleSystemRenderer>();
+            psr.sharedMaterial = sparkleMat;
 
-        private static void BuildCloudCluster(Transform parent, string name, Vector3 pos, float scale, Material matCloud)
-        {
-            GameObject cloud = new GameObject(name);
-            cloud.transform.SetParent(parent, false);
-            cloud.transform.position = pos;
-            cloud.transform.localScale = Vector3.one * scale;
-            CreatePrimitive("C1", PrimitiveType.Sphere, cloud.transform, Vector3.zero, Vector3.zero, new Vector3(3.6f, 1.7f, 2.4f), matCloud, false);
-            CreatePrimitive("C2", PrimitiveType.Sphere, cloud.transform, new Vector3(-1.5f, -0.15f, 0.4f), Vector3.zero, new Vector3(2.4f, 1.3f, 1.9f), matCloud, false);
-            CreatePrimitive("C3", PrimitiveType.Sphere, cloud.transform, new Vector3(1.6f, -0.1f, -0.3f), Vector3.zero, new Vector3(2.5f, 1.35f, 2.0f), matCloud, false);
+            // Drifting Pink Blossom Petals
+            Material petalMat = AssetDatabase.LoadAssetAtPath<Material>($"{MatDir}/Mat_ParticlePetal.mat");
+            if (petalMat == null)
+            {
+                petalMat = new Material(particleShader);
+                AssetDatabase.CreateAsset(petalMat, $"{MatDir}/Mat_ParticlePetal.mat");
+            }
+            petalMat.shader = particleShader;
+            petalMat.SetColor("_BaseColor", BlossomPink);
+            EditorUtility.SetDirty(petalMat);
+
+            GameObject petalsGo = new GameObject("BlossomPetals_VFX");
+            petalsGo.transform.SetParent(parent, false);
+            petalsGo.transform.position = new Vector3(-2.5f, 4.2f, 0f);
+            ParticleSystem pps = petalsGo.AddComponent<ParticleSystem>();
+            var pmain = pps.main;
+            pmain.startLifetime = new ParticleSystem.MinMaxCurve(5.0f, 8.0f);
+            pmain.startSpeed = new ParticleSystem.MinMaxCurve(0.2f, 0.5f);
+            pmain.startSize = new ParticleSystem.MinMaxCurve(0.08f, 0.14f);
+            pmain.gravityModifier = 0.04f;
+            pmain.startColor = new ParticleSystem.MinMaxGradient(BlossomPink, BlossomLight);
+            pmain.maxParticles = 40;
+            var pem = pps.emission;
+            pem.rateOverTime = 5f;
+            var pshape = pps.shape;
+            pshape.shapeType = ParticleSystemShapeType.Box;
+            pshape.scale = new Vector3(11f, 1.5f, 11f);
+            var pnoise = pps.noise;
+            pnoise.enabled = true;
+            pnoise.strength = 0.6f;
+            pnoise.frequency = 0.4f;
+            petalsGo.GetComponent<ParticleSystemRenderer>().sharedMaterial = petalMat;
         }
 
         private struct StarAnglerRig
@@ -549,16 +830,10 @@ namespace StarFishing.Editor
             public Transform rodTip;
         }
 
-        private static StarAnglerRig BuildStarAngler3D(Material matCream, Material matTerracotta, Material matWood, Material matGoldGlow)
+        private static StarAnglerRig BuildStarAngler3D(Dictionary<string, Material> mats)
         {
-            Material matSkin = CreateLitMaterial("Mat_ChibiSkin", SkinPeach, 0.12f);
-            Material matHair = CreateLitMaterial("Mat_ChibiHair", InkBrown, 0.15f);
-            Material matCheek = CreateLitMaterial("Mat_ChibiCheek", RosyCheek, 0.10f);
-            Material matDenim = CreateLitMaterial("Mat_ChibiDenim", DenimBlue, 0.15f);
-            Material matCoat = CreateLitMaterial("Mat_ChibiCoat", new Color(0.68f, 0.51f, 0.36f, 1f), 0.12f);
-
             GameObject root = new GameObject("Player_StarAngler");
-            root.transform.position = new Vector3(-1.2f, 0.65f, 0f);
+            root.transform.position = new Vector3(-1.2f, 0.62f, 0f);
             root.transform.rotation = Quaternion.Euler(0f, 90f, 0f); // Facing east down the wooden pier!
 
             CharacterController cc = root.AddComponent<CharacterController>();
@@ -569,86 +844,49 @@ namespace StarFishing.Editor
             PlayerController3D controller = root.AddComponent<PlayerController3D>();
             StarAnglerAnimator anim = root.AddComponent<StarAnglerAnimator>();
 
-            GameObject body = new GameObject("ChibiBody");
-            body.transform.SetParent(root.transform, false);
+            // Instantiate sculpted Blender Chibi Star-Angler
+            GameObject charModel = InstantiateModel("Char_StarAngler.fbx", "StarAngler_Model", root.transform, Vector3.zero, Vector3.zero, Vector3.one);
+            ApplyMaterialMap(charModel, mats);
 
-            // Chibi Legs & Chunky Boots
-            GameObject leftLeg = new GameObject("LeftLegPivot");
-            leftLeg.transform.SetParent(body.transform, false);
-            leftLeg.transform.localPosition = new Vector3(-0.18f, 0.45f, 0f);
-            CreatePrimitive("PantL", PrimitiveType.Capsule, leftLeg.transform, new Vector3(0f, -0.18f, 0f), Vector3.zero, new Vector3(0.24f, 0.22f, 0.24f), matDenim, false);
-            CreatePrimitive("BootL", PrimitiveType.Sphere, leftLeg.transform, new Vector3(0f, -0.36f, 0.05f), Vector3.zero, new Vector3(0.27f, 0.18f, 0.34f), matWood, false);
+            Transform bodyT = FindDeepChild(charModel.transform, "ChibiBody") ?? charModel.transform;
+            Transform headT = FindDeepChild(charModel.transform, "HeadPivot");
+            Transform scarfT = FindDeepChild(charModel.transform, "ScarfTailPivot");
+            Transform leftLegT = FindDeepChild(charModel.transform, "LeftLegPivot");
+            Transform rightLegT = FindDeepChild(charModel.transform, "RightLegPivot");
+            Transform leftArmT = FindDeepChild(charModel.transform, "LeftArmPivot");
+            Transform rightArmT = FindDeepChild(charModel.transform, "RightArmPivot");
 
-            GameObject rightLeg = new GameObject("RightLegPivot");
-            rightLeg.transform.SetParent(body.transform, false);
-            rightLeg.transform.localPosition = new Vector3(0.18f, 0.45f, 0f);
-            CreatePrimitive("PantR", PrimitiveType.Capsule, rightLeg.transform, new Vector3(0f, -0.18f, 0f), Vector3.zero, new Vector3(0.24f, 0.22f, 0.24f), matDenim, false);
-            CreatePrimitive("BootR", PrimitiveType.Sphere, rightLeg.transform, new Vector3(0f, -0.36f, 0.05f), Vector3.zero, new Vector3(0.27f, 0.18f, 0.34f), matWood, false);
-
-            // Puffy Cozy Coat Torso + Satchel
-            CreatePrimitive("CoatTorso", PrimitiveType.Sphere, body.transform, new Vector3(0f, 0.78f, 0f), Vector3.zero, new Vector3(0.72f, 0.74f, 0.62f), matCoat, false);
-            CreatePrimitive("Satchel", PrimitiveType.Cube, body.transform, new Vector3(-0.34f, 0.68f, -0.05f), new Vector3(0f, 0f, 12f), new Vector3(0.18f, 0.26f, 0.30f), matWood, false);
-
-            // Terracotta Knit Scarf + Tail
-            CreatePrimitive("ScarfRing", PrimitiveType.Cylinder, body.transform, new Vector3(0f, 1.10f, 0f), Vector3.zero, new Vector3(0.58f, 0.11f, 0.58f), matTerracotta, false);
-            CreatePrimitive("ScarfTail", PrimitiveType.Cube, body.transform, new Vector3(-0.18f, 0.94f, -0.34f), new Vector3(22f, 0f, 10f), new Vector3(0.20f, 0.40f, 0.10f), matTerracotta, false);
-
-            // Big Cute Chibi Head + Face + Pom-Pom Beanie
-            CreatePrimitive("Head", PrimitiveType.Sphere, body.transform, new Vector3(0f, 1.54f, 0f), Vector3.zero, new Vector3(0.84f, 0.78f, 0.80f), matSkin, false);
-            CreatePrimitive("HairBack", PrimitiveType.Sphere, body.transform, new Vector3(0f, 1.58f, -0.08f), Vector3.zero, new Vector3(0.86f, 0.76f, 0.78f), matHair, false);
-            // Eyes & Rosy Cheeks
-            CreatePrimitive("EyeL", PrimitiveType.Sphere, body.transform, new Vector3(-0.16f, 1.52f, 0.38f), Vector3.zero, new Vector3(0.09f, 0.12f, 0.06f), matHair, false);
-            CreatePrimitive("EyeR", PrimitiveType.Sphere, body.transform, new Vector3(0.16f, 1.52f, 0.38f), Vector3.zero, new Vector3(0.09f, 0.12f, 0.06f), matHair, false);
-            CreatePrimitive("CheekL", PrimitiveType.Sphere, body.transform, new Vector3(-0.26f, 1.43f, 0.35f), Vector3.zero, new Vector3(0.13f, 0.08f, 0.05f), matCheek, false);
-            CreatePrimitive("CheekR", PrimitiveType.Sphere, body.transform, new Vector3(0.26f, 1.43f, 0.35f), Vector3.zero, new Vector3(0.13f, 0.08f, 0.05f), matCheek, false);
-            // Cream Ribbed Beanie + Pom-Pom
-            CreatePrimitive("BeanieBrim", PrimitiveType.Cylinder, body.transform, new Vector3(0f, 1.82f, -0.04f), new Vector3(-12f, 0f, 0f), new Vector3(0.88f, 0.16f, 0.88f), matCream, false);
-            CreatePrimitive("BeanieCrown", PrimitiveType.Sphere, body.transform, new Vector3(0f, 1.96f, -0.08f), Vector3.zero, new Vector3(0.82f, 0.56f, 0.82f), matCream, false);
-            CreatePrimitive("BeaniePom", PrimitiveType.Sphere, body.transform, new Vector3(0f, 2.28f, -0.14f), Vector3.zero, Vector3.one * 0.28f, matCream, false);
-
-            // Articulated Arms
-            GameObject leftArm = new GameObject("LeftArmPivot");
-            leftArm.transform.SetParent(body.transform, false);
-            leftArm.transform.localPosition = new Vector3(-0.38f, 0.96f, 0f);
-            CreatePrimitive("SleeveL", PrimitiveType.Capsule, leftArm.transform, new Vector3(0f, -0.18f, 0f), Vector3.zero, new Vector3(0.22f, 0.24f, 0.22f), matCoat, false);
-            CreatePrimitive("HandL", PrimitiveType.Sphere, leftArm.transform, new Vector3(0f, -0.36f, 0f), Vector3.zero, Vector3.one * 0.18f, matSkin, false);
-
-            GameObject rightArm = new GameObject("RightArmPivot");
-            rightArm.transform.SetParent(body.transform, false);
-            rightArm.transform.localPosition = new Vector3(0.38f, 0.96f, 0.06f);
-            CreatePrimitive("SleeveR", PrimitiveType.Capsule, rightArm.transform, new Vector3(0f, -0.18f, 0f), Vector3.zero, new Vector3(0.22f, 0.24f, 0.22f), matCoat, false);
-            CreatePrimitive("HandR", PrimitiveType.Sphere, rightArm.transform, new Vector3(0f, -0.36f, 0f), Vector3.zero, Vector3.one * 0.18f, matSkin, false);
-
-            // 3D Driftwood Lantern Rod attached to Right Hand
+            // Attach sculpted Curved Driftwood Lantern Rod to Right Hand!
             GameObject rodPivot = new GameObject("RodPivot3D");
-            rodPivot.transform.SetParent(rightArm.transform, false);
-            rodPivot.transform.localPosition = new Vector3(0f, -0.36f, 0.06f);
+            rodPivot.transform.SetParent(rightArmT != null ? rightArmT : bodyT, false);
+            rodPivot.transform.localPosition = new Vector3(0f, -0.39f, 0.06f);
             rodPivot.transform.localRotation = Quaternion.Euler(46f, 0f, 0f);
 
-            CreatePrimitive("RodShaft", PrimitiveType.Cylinder, rodPivot.transform, new Vector3(0f, 1.05f, 0f), Vector3.zero, new Vector3(0.065f, 1.15f, 0.065f), matWood, false);
-            CreatePrimitive("RodReel", PrimitiveType.Cylinder, rodPivot.transform, new Vector3(0.08f, 0.35f, 0.06f), new Vector3(0f, 0f, 90f), new Vector3(0.18f, 0.09f, 0.18f), matGoldGlow, false);
-            CreatePrimitive("RodLantern", PrimitiveType.Sphere, rodPivot.transform, new Vector3(0f, 1.88f, 0.22f), Vector3.zero, new Vector3(0.22f, 0.28f, 0.22f), matGoldGlow, false);
+            GameObject rodModel = InstantiateModel("Prop_DriftwoodLanternRod.fbx", "DriftwoodLanternRod", rodPivot.transform, Vector3.zero, Vector3.zero, Vector3.one);
+            ApplyMaterialMap(rodModel, mats);
 
             GameObject rodLightGo = new GameObject("RodLanternLight");
             rodLightGo.transform.SetParent(rodPivot.transform, false);
-            rodLightGo.transform.localPosition = new Vector3(0f, 1.88f, 0.22f);
+            rodLightGo.transform.localPosition = new Vector3(0f, 1.80f, 0.34f);
             Light rodLight = rodLightGo.AddComponent<Light>();
             rodLight.type = LightType.Point;
             rodLight.color = WarmAmber;
-            rodLight.intensity = 3.2f;
-            rodLight.range = 7.5f;
+            rodLight.intensity = 3.8f;
+            rodLight.range = 8.5f;
 
             GameObject rodTip = new GameObject("RodTip");
             rodTip.transform.SetParent(rodPivot.transform, false);
-            rodTip.transform.localPosition = new Vector3(0f, 2.22f, 0f);
+            rodTip.transform.localPosition = new Vector3(0f, 2.24f, 0.42f);
 
             WireSerialized(anim, so =>
             {
-                so.FindProperty("bodyTransform").objectReferenceValue = body.transform;
-                so.FindProperty("leftLegTransform").objectReferenceValue = leftLeg.transform;
-                so.FindProperty("rightLegTransform").objectReferenceValue = rightLeg.transform;
-                so.FindProperty("leftArmTransform").objectReferenceValue = leftArm.transform;
-                so.FindProperty("rightArmTransform").objectReferenceValue = rightArm.transform;
+                so.FindProperty("bodyTransform").objectReferenceValue = bodyT;
+                so.FindProperty("headTransform").objectReferenceValue = headT;
+                so.FindProperty("scarfTailTransform").objectReferenceValue = scarfT;
+                so.FindProperty("leftLegTransform").objectReferenceValue = leftLegT;
+                so.FindProperty("rightLegTransform").objectReferenceValue = rightLegT;
+                so.FindProperty("leftArmTransform").objectReferenceValue = leftArmT;
+                so.FindProperty("rightArmTransform").objectReferenceValue = rightArmT;
                 so.FindProperty("rodPivotTransform").objectReferenceValue = rodPivot.transform;
                 so.FindProperty("lanternLight").objectReferenceValue = rodLight;
             });
@@ -660,6 +898,60 @@ namespace StarFishing.Editor
                 animator = anim,
                 rodTip = rodTip.transform
             };
+        }
+
+        private static Transform FindDeepChild(Transform parent, string targetName)
+        {
+            if (parent == null) return null;
+            if (parent.name == targetName) return parent;
+            for (int i = 0; i < parent.childCount; i++)
+            {
+                Transform res = FindDeepChild(parent.GetChild(i), targetName);
+                if (res != null) return res;
+            }
+            return null;
+        }
+
+        private static GameObject InstantiateModel(string fbxFile, string objName, Transform parent, Vector3 pos, Vector3 euler, Vector3 scale)
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{ModelDir}/{fbxFile}");
+            if (prefab == null)
+            {
+                Debug.LogWarning($"[M1SceneBuilder] Could not load model {ModelDir}/{fbxFile}");
+                return null;
+            }
+            GameObject inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            inst.name = objName;
+            if (parent != null) inst.transform.SetParent(parent, false);
+            inst.transform.localPosition = pos;
+            inst.transform.localEulerAngles = euler;
+            inst.transform.localScale = scale;
+            return inst;
+        }
+
+        private static void ApplyMaterialMap(GameObject root, Dictionary<string, Material> map)
+        {
+            if (root == null) return;
+            foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
+            {
+                Material[] shared = r.sharedMaterials;
+                bool modified = false;
+                for (int i = 0; i < shared.Length; i++)
+                {
+                    if (shared[i] == null) continue;
+                    string rawName = shared[i].name.Replace(" (Instance)", "");
+                    // Blender sometimes suffixes .001
+                    int dotIdx = rawName.IndexOf('.');
+                    if (dotIdx > 0) rawName = rawName.Substring(0, dotIdx);
+
+                    if (map.TryGetValue(rawName, out Material replacement))
+                    {
+                        shared[i] = replacement;
+                        modified = true;
+                    }
+                }
+                if (modified) r.sharedMaterials = shared;
+            }
         }
 
         private static void BuildM1Canvas(FishingStateMachine fsm)
@@ -684,7 +976,6 @@ namespace StarFishing.Editor
             Sprite pillSprite = LoadSprite("Assets/_Project/Art/UI/ui_pill_badge.png");
             Sprite sparkleSprite = LoadSprite("Assets/_Project/Art/VFX/vfx_sparkle_4pt.png");
 
-            // Top-Left: Starbits Pill & Location Pill
             GameObject starbitPill = CreateImage("StarbitPill", canvasGo.transform, pillSprite, StarbitGold, new Vector2(230f, 64f));
             RectTransform sbRt = starbitPill.GetComponent<RectTransform>();
             sbRt.anchorMin = sbRt.anchorMax = new Vector2(0f, 1f);
@@ -699,12 +990,10 @@ namespace StarFishing.Editor
             locRt.anchoredPosition = new Vector2(36f, -106f);
             CreateText("LocationText", locPill.transform, uiFont, "Starlight Pier", 24, FontStyle.Bold, InkBrown);
 
-            // Bottom-Center: Dynamic Walk / Cast Prompt Pill
             GameObject idlePrompt = CreateImage("IdlePromptPill", canvasGo.transform, pillSprite, CloudCream, new Vector2(720f, 72f));
             AnchorBottomCenter(idlePrompt.GetComponent<RectTransform>(), new Vector2(0f, 72f));
             Text idlePromptText = CreateText("PromptText", idlePrompt.transform, uiFont, "WASD to Walk Around  •  Go to the Glowing Pier Tip to Fish!", 24, FontStyle.Bold, InkBrown);
 
-            // Bottom-Center: Cast Charge Bar
             GameObject chargeRoot = CreateImage("CastChargeBar", canvasGo.transform, barFrameSprite, Color.white, new Vector2(620f, 102f));
             AnchorBottomCenter(chargeRoot.GetComponent<RectTransform>(), new Vector2(0f, 84f));
 
@@ -732,12 +1021,10 @@ namespace StarFishing.Editor
             clText.alignment = TextAnchor.MiddleCenter;
             clText.color = CloudCream;
 
-            // Bite Alert '!' Star
             GameObject biteRoot = CreateImage("BiteAlertStar", canvasGo.transform, sparkleSprite, StarbitGold, new Vector2(150f, 150f));
             biteRoot.GetComponent<RectTransform>().anchoredPosition = new Vector2(240f, 70f);
             CreateText("BiteExclamation", biteRoot.transform, uiFont, "!", 72, FontStyle.Bold, InkBrown);
 
-            // Bottom-Center: Horizontal Fisch-Style Reeling Bar + Circular Progress Ring
             GameObject reelRoot = new GameObject("ReelingMinigameRoot", typeof(RectTransform));
             reelRoot.transform.SetParent(canvasGo.transform, false);
             RectTransform reelRt = reelRoot.GetComponent<RectTransform>();
@@ -787,7 +1074,6 @@ namespace StarFishing.Editor
             rhText.alignment = TextAnchor.MiddleCenter;
             rhText.color = CloudCream;
 
-            // Top-Center Toast Banner
             GameObject toastRoot = CreateImage("ToastBanner", canvasGo.transform, pillSprite, CloudCream, new Vector2(540f, 64f));
             RectTransform toastRt = toastRoot.GetComponent<RectTransform>();
             toastRt.anchorMin = toastRt.anchorMax = new Vector2(0.5f, 1f);
@@ -796,7 +1082,6 @@ namespace StarFishing.Editor
             CanvasGroup toastCg = toastRoot.AddComponent<CanvasGroup>();
             Text toastText = CreateText("ToastText", toastRoot.transform, uiFont, "", 25, FontStyle.Bold, InkBrown);
 
-            // Catch Result Popup Overlay
             GameObject popupRoot = CreateImage("CatchResultPopup", canvasGo.transform, null, new Color(0.10f, 0.11f, 0.24f, 0.62f), Vector2.zero);
             RectTransform popRt = popupRoot.GetComponent<RectTransform>();
             popRt.anchorMin = Vector2.zero;
@@ -850,7 +1135,6 @@ namespace StarFishing.Editor
             contPill.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -268f);
             CreateText("ContinueText", contPill.transform, uiFont, "[Space / Click] Continue", 22, FontStyle.Bold, InkBrown);
 
-            // Wire FishingMinigameUI
             FishingMinigameUI minigameUI = canvasGo.AddComponent<FishingMinigameUI>();
             WireSerialized(minigameUI, so =>
             {
@@ -875,7 +1159,6 @@ namespace StarFishing.Editor
                 so.FindProperty("toastCanvasGroup").objectReferenceValue = toastCg;
             });
 
-            // Wire CatchResultPopupUI
             CatchResultPopupUI popupUI = canvasGo.AddComponent<CatchResultPopupUI>();
             WireSerialized(popupUI, so =>
             {
@@ -923,6 +1206,15 @@ namespace StarFishing.Editor
             return go;
         }
 
+        private static void CreateInvisibleFloor(Transform parent, string name, Vector3 pos, Vector3 size)
+        {
+            GameObject floor = new GameObject(name);
+            floor.transform.SetParent(parent, false);
+            floor.transform.position = pos;
+            BoxCollider bc = floor.AddComponent<BoxCollider>();
+            bc.size = size;
+        }
+
         private static void CreateInvisibleWall(Transform parent, string name, Vector3 pos, Vector3 size)
         {
             GameObject wall = new GameObject(name);
@@ -932,28 +1224,42 @@ namespace StarFishing.Editor
             bc.size = size;
         }
 
-        private static Material CreateLitMaterial(string name, Color baseColor, float smoothness, Color? emission = null)
+        private static Material CreateCozyMaterial(
+            string name,
+            Color baseColor,
+            Texture2D albedoTex,
+            Texture2D normalTex,
+            float bumpScale,
+            float smoothness,
+            Color rimColor,
+            float rimStrength,
+            Color? emission = null,
+            float windStrength = 0f,
+            float windSpeed = 1.6f)
         {
             string path = $"{MatDir}/{name}.mat";
+            Shader cozyShader = Shader.Find("StarFishing/CozyDioramaLit") ?? Shader.Find("Universal Render Pipeline/Lit");
             Material mat = AssetDatabase.LoadAssetAtPath<Material>(path);
-            Shader litShader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
             if (mat == null)
             {
-                mat = new Material(litShader);
+                mat = new Material(cozyShader);
                 AssetDatabase.CreateAsset(mat, path);
             }
             else
             {
-                mat.shader = litShader;
+                mat.shader = cozyShader;
             }
+
             mat.SetColor("_BaseColor", baseColor);
+            mat.SetTexture("_BaseMap", albedoTex);
+            mat.SetTexture("_BumpMap", normalTex);
+            mat.SetFloat("_BumpScale", normalTex != null ? bumpScale : 0f);
             mat.SetFloat("_Smoothness", smoothness);
-            mat.SetFloat("_Metallic", 0f);
-            if (emission.HasValue)
-            {
-                mat.EnableKeyword("_EMISSION");
-                mat.SetColor("_EmissionColor", emission.Value);
-            }
+            mat.SetColor("_RimColor", rimColor);
+            mat.SetFloat("_RimStrength", rimStrength);
+            mat.SetColor("_EmissionColor", emission ?? Color.black);
+            mat.SetFloat("_WindStrength", windStrength);
+            mat.SetFloat("_WindSpeed", windSpeed);
             EditorUtility.SetDirty(mat);
             return mat;
         }
@@ -1039,6 +1345,8 @@ namespace StarFishing.Editor
             rt.anchoredPosition = pos;
         }
 
+        private static Texture2D LoadTex(string fileName) => AssetDatabase.LoadAssetAtPath<Texture2D>($"{TexDir}/{fileName}");
+        private static Texture2D LoadTexFromPath(string path) => AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         private static Sprite LoadSprite(string path) => AssetDatabase.LoadAssetAtPath<Sprite>(path);
         private static AudioClip LoadAudio(string path) => AssetDatabase.LoadAssetAtPath<AudioClip>(path);
 

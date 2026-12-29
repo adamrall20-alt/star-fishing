@@ -29,6 +29,7 @@ Material:
     m_Colors:
     - _HorizonColor: {r: 1, g: 0.35999998, b: 0.65999997, a: 1}
     - _MidSkyColor: {r: 0.47999996, g: 0.28999996, b: 0.89, a: 1}
+    - _MoonDir: {r: 0.65, g: 0.42, b: 0.35, a: 0}
     - _PeachGlowColor: {r: 1, g: 0.75, b: 0.83, a: 1}
     - _ZenithColor: {r: 0.16999996, g: 0.19999996, b: 0.39999998, a: 1}
   m_BuildTextureStacks: []

@@ -2,39 +2,78 @@ Shader "StarFishing/StarryWater3D"
 {
     Properties
     {
-        _DeepColor ("Deep Water Indigo", Color) = (0.19, 0.23, 0.48, 1)
-        _ReflectPink ("Sky Reflection Pink", Color) = (0.85, 0.42, 0.74, 1)
-        _ReflectCyan ("Starlight Cyan", Color) = (0.30, 0.90, 1.00, 1)
-        _SparkleColor ("Star Sparkle Gold", Color) = (1.00, 0.95, 0.75, 1)
+        _ShallowColor ("Shallow Turquoise-Lavender", Color) = (0.34, 0.72, 0.86, 0.84)
+        _MidColor ("Mid Twilight Blue", Color) = (0.24, 0.34, 0.66, 0.94)
+        _DeepColor ("Deep Starlight Indigo", Color) = (0.14, 0.16, 0.38, 0.98)
+        _ReflectPink ("Sky Reflection Pink", Color) = (0.96, 0.48, 0.82, 1)
+        _ReflectCyan ("Aurora Cyan Shimmer", Color) = (0.32, 0.92, 1.00, 1)
+        _FoamColor ("Shoreline Foam Cream", Color) = (0.99, 0.96, 1.00, 1)
+        _SparkleColor ("Star Sparkle Gold", Color) = (1.00, 0.95, 0.74, 1)
+        _BumpMap ("Water Normal Map", 2D) = "bump" {}
+        _NormalStrength ("Normal Strength", Range(0.05, 1.5)) = 0.55
+        _WaveHeight ("Wave Height", Range(0.0, 0.3)) = 0.09
+        _WaveSpeed ("Wave Speed", Range(0.1, 3.0)) = 1.15
+        _DepthFade ("Depth Color Fade", Range(0.5, 10.0)) = 3.5
+        _FoamWidth ("Shoreline Foam Width", Range(0.1, 2.5)) = 1.55
     }
+
     SubShader
     {
-        Tags { "Queue"="Geometry" "RenderType"="Opaque" "RenderPipeline"="UniversalPipeline" }
+        Tags
+        {
+            "Queue"="Transparent"
+            "RenderType"="Transparent"
+            "RenderPipeline"="UniversalPipeline"
+        }
+
+        Blend SrcAlpha OneMinusSrcAlpha
+        ZWrite Off
 
         Pass
         {
+            Name "StarryWaterForward"
+            Tags { "LightMode"="UniversalForward" }
+
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
+            #pragma multi_compile_fog
+
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
 
             struct Attributes
             {
                 float4 positionOS : POSITION;
-                float2 uv : TEXCOORD0;
+                float2 uv         : TEXCOORD0;
             };
 
             struct Varyings
             {
                 float4 positionHCS : SV_POSITION;
-                float3 worldPos : TEXCOORD0;
+                float3 worldPos    : TEXCOORD0;
+                float4 screenPos   : TEXCOORD1;
+                float3 waveNormal  : TEXCOORD2;
+                float  fogFactor   : TEXCOORD3;
             };
 
+            TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap);
+
             CBUFFER_START(UnityPerMaterial)
+                half4 _ShallowColor;
+                half4 _MidColor;
                 half4 _DeepColor;
                 half4 _ReflectPink;
                 half4 _ReflectCyan;
+                half4 _FoamColor;
                 half4 _SparkleColor;
+                float _NormalStrength;
+                float _WaveHeight;
+                float _WaveSpeed;
+                float _DepthFade;
+                float _FoamWidth;
             CBUFFER_END
 
             float hash21(float2 p)
@@ -44,13 +83,60 @@ Shader "StarFishing/StarryWater3D"
                 return frac(p.x * p.y);
             }
 
+            float2 hash22(float2 p)
+            {
+                float3 p3 = frac(float3(p.xyx) * float3(0.1031, 0.1030, 0.0973));
+                p3 += dot(p3, p3.yzx + 33.33);
+                return frac((p3.xx + p3.yz) * p3.zy);
+            }
+
+            // Stylized Voronoi cellular pattern for caustics & foam edges
+            float voronoi(float2 x, float t)
+            {
+                float2 n = floor(x);
+                float2 f = frac(x);
+                float md = 8.0;
+                for (int j = -1; j <= 1; j++)
+                {
+                    for (int i = -1; i <= 1; i++)
+                    {
+                        float2 g = float2(float(i), float(j));
+                        float2 o = hash22(n + g);
+                        o = 0.5 + 0.42 * sin(t + 6.2831 * o);
+                        float2 r = g + o - f;
+                        float d = dot(r, r);
+                        md = min(md, d);
+                    }
+                }
+                return sqrt(md);
+            }
+
             Varyings vert(Attributes IN)
             {
                 Varyings OUT;
                 float3 wp = TransformObjectToWorld(IN.positionOS.xyz);
-                wp.y += sin(wp.x * 0.65 + _Time.y * 1.4) * 0.04 + cos(wp.z * 0.75 + _Time.y * 1.1) * 0.03;
-                OUT.worldPos = wp;
+                float t = _Time.y * _WaveSpeed;
+
+                // 3-layer rolling cozy swells
+                float w1 = sin(wp.x * 0.42 + wp.z * 0.18 + t * 1.25);
+                float w2 = cos(wp.z * 0.52 - wp.x * 0.22 + t * 0.95);
+                float w3 = sin((wp.x - wp.z) * 0.78 + t * 1.55);
+
+                wp.y += (w1 * 0.52 + w2 * 0.34 + w3 * 0.14) * _WaveHeight;
+
+                // Approximate analytical wave normal
+                float dwdx = (cos(wp.x * 0.42 + wp.z * 0.18 + t * 1.25) * 0.42 * 0.52
+                            + sin(wp.z * 0.52 - wp.x * 0.22 + t * 0.95) * 0.22 * 0.34
+                            + cos((wp.x - wp.z) * 0.78 + t * 1.55) * 0.78 * 0.14) * _WaveHeight;
+                float dwdz = (cos(wp.x * 0.42 + wp.z * 0.18 + t * 1.25) * 0.18 * 0.52
+                            - sin(wp.z * 0.52 - wp.x * 0.22 + t * 0.95) * 0.52 * 0.34
+                            - cos((wp.x - wp.z) * 0.78 + t * 1.55) * 0.78 * 0.14) * _WaveHeight;
+
+                OUT.waveNormal  = normalize(float3(-dwdx * 2.2, 1.0, -dwdz * 2.2));
+                OUT.worldPos    = wp;
                 OUT.positionHCS = TransformWorldToHClip(wp);
+                OUT.screenPos   = ComputeScreenPos(OUT.positionHCS);
+                OUT.fogFactor   = ComputeFogFactor(OUT.positionHCS.z);
                 return OUT;
             }
 
@@ -59,29 +145,90 @@ Shader "StarFishing/StarryWater3D"
                 float2 wp = IN.worldPos.xz;
                 float t = _Time.y;
 
-                // Soft shimmering water waves
-                float w1 = sin(wp.x * 0.55 + t * 0.9 + sin(wp.y * 0.4)) * 0.5 + 0.5;
-                float w2 = cos(wp.y * 0.62 - t * 0.75 + wp.x * 0.25) * 0.5 + 0.5;
-                float ripple = smoothstep(0.35, 0.92, w1 * w2);
+                // Dual-scrolling tangent normal map blended with wave normal
+                float2 uv1 = wp * 0.085 + float2(t * 0.022, t * 0.015);
+                float2 uv2 = wp * 0.135 + float2(-t * 0.018, t * 0.024);
+                half3 n1 = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, uv1), _NormalStrength);
+                half3 n2 = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, uv2), _NormalStrength);
+                float3 detailN = normalize(float3(n1.x + n2.x, 1.0, n1.y + n2.y));
+                float3 N = normalize(IN.waveNormal + float3(detailN.x, 0.0, detailN.z) * 0.45);
 
-                // Horizon pink reflection band
-                float pinkBand = smoothstep(-8.0, 22.0, wp.x) * (0.45 + 0.35 * sin(wp.y * 0.15 + t * 0.4));
-                half3 col = lerp(_DeepColor.rgb, _ReflectPink.rgb, saturate(pinkBand * 0.48));
-                col = lerp(col, _ReflectCyan.rgb, ripple * 0.26);
+                float3 viewDir = normalize(GetWorldSpaceViewDir(IN.worldPos));
 
-                // Twinkling star reflections on the water surface
-                float2 grid = floor(wp * 0.85);
-                float2 f = frac(wp * 0.85) - 0.5;
-                float r = hash21(grid);
-                if (r > 0.86)
+                // Linear eye depth difference for shoreline foam & shallow water transparency!
+                float2 screenUV = IN.screenPos.xy / IN.screenPos.w;
+                float rawSceneDepth = SampleSceneDepth(screenUV);
+                float sceneEyeDepth = LinearEyeDepth(rawSceneDepth, _ZBufferParams);
+                float surfaceEyeDepth = LinearEyeDepth(IN.positionHCS.z, _ZBufferParams);
+                float waterDepth = max(0.0, sceneEyeDepth - surfaceEyeDepth);
+
+                float depth01 = saturate(waterDepth / _DepthFade);
+
+                // Shallow turquoise-lavender -> Mid twilight blue -> Deep starry indigo
+                half3 baseCol = lerp(_ShallowColor.rgb, _MidColor.rgb, smoothstep(0.0, 0.42, depth01));
+                baseCol = lerp(baseCol, _DeepColor.rgb, smoothstep(0.32, 1.0, depth01));
+
+                // Stylized Voronoi caustics dancing in the shallows & mid-water
+                float caustics = voronoi(wp * 0.55 + N.xz * 0.6, t * 1.1);
+                float causticLine = smoothstep(0.42, 0.78, caustics);
+                float shallowMask = 1.0 - smoothstep(0.0, 0.78, depth01);
+                baseCol += _ReflectCyan.rgb * causticLine * (0.14 + shallowMask * 0.28);
+
+                // Grazing Fresnel twilight sky reflection (Muse-Dash magenta + cyan aurora)
+                float fresnel = pow(1.0 - saturate(dot(N, viewDir)), 3.2);
+                float skyBand = saturate(smoothstep(-8.0, 26.0, wp.x) * 0.65 + 0.35 * sin(wp.y * 0.14 + t * 0.35));
+                half3 skyReflect = lerp(_ReflectCyan.rgb, _ReflectPink.rgb, skyBand);
+                half3 col = lerp(baseCol, skyReflect, saturate(fresnel * 0.68 + 0.10));
+
+                // Crisp moonlight specular glints on wave crests
+                Light mainLight = GetMainLight();
+                float3 halfVec = normalize(mainLight.direction + viewDir);
+                float spec = pow(saturate(dot(N, halfVec)), 96.0);
+                col += half3(1.0, 0.94, 0.88) * spec * 1.15;
+
+                // Warm lantern point light reflections on the water surface!
+                #if defined(_ADDITIONAL_LIGHTS)
+                uint lightCount = GetAdditionalLightsCount();
+                for (uint li = 0u; li < lightCount; ++li)
                 {
-                    float d = length(f);
-                    float tw = 0.45 + 0.55 * sin(t * (2.2 + r * 4.0) + r * 30.0);
-                    float sp = smoothstep(0.16, 0.02, d) * tw;
-                    col += _SparkleColor.rgb * sp * 0.95;
+                    Light pl = GetAdditionalLight(li, IN.worldPos);
+                    float3 plHalf = normalize(pl.direction + viewDir);
+                    float plSpec = pow(saturate(dot(N, plHalf)), 32.0);
+                    float plDiff = saturate(dot(N, pl.direction) * 0.5 + 0.5);
+                    col += pl.color * (plDiff * 0.25 + plSpec * 1.35) * pl.distanceAttenuation;
+                }
+                #endif
+
+                // Scalloped Animal Crossing shoreline & pier piling foam!
+                float foamNoise = voronoi(wp * 1.15 + float2(t * 0.25, -t * 0.18), t * 0.9);
+                float wavePulse = sin(waterDepth * 6.5 - t * 2.4) * 0.5 + 0.5;
+                float edgeMask = 1.0 - saturate(waterDepth / _FoamWidth);
+                float crispEdge = smoothstep(0.62, 0.92, edgeMask + (foamNoise - 0.45) * 0.35);
+                float rippleRing = smoothstep(0.68, 0.94, wavePulse * edgeMask * (1.25 - foamNoise * 0.45));
+                float totalFoam = saturate(crispEdge + rippleRing * 0.75);
+                col = lerp(col, _FoamColor.rgb, totalFoam * 0.92);
+
+                // Twinkling 4-point star reflections dancing on the water (always >= 0!)
+                float2 starUV = wp * 0.72 + N.xz * 0.35;
+                float2 grid = floor(starUV);
+                float2 f = frac(starUV) - 0.5;
+                float r = hash21(grid);
+                if (r > 0.84)
+                {
+                    float tw = 0.30 + 0.70 * (sin(t * (2.4 + r * 4.5) + r * 35.0) * 0.5 + 0.5);
+                    float crossStar = exp(-abs(f.x) * 26.0) * exp(-abs(f.y) * 7.5)
+                                    + exp(-abs(f.y) * 26.0) * exp(-abs(f.x) * 7.5);
+                    float core = smoothstep(0.11, 0.01, length(f));
+                    float sp = saturate(core + crossStar * 0.65) * tw;
+                    col += _SparkleColor.rgb * sp * 1.15;
                 }
 
-                return half4(col, 1.0);
+                // Alpha: slightly translucent at the very shoreline, rich & opaque deeper out
+                half alpha = lerp(_ShallowColor.a, _DeepColor.a, smoothstep(0.0, 0.55, depth01));
+                alpha = max(alpha, totalFoam * 0.95);
+
+                col = MixFog(col, IN.fogFactor);
+                return half4(col, alpha);
             }
             ENDHLSL
         }

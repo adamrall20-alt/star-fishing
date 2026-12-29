@@ -3,12 +3,15 @@ using UnityEngine;
 namespace StarFishing.Fishing
 {
     /// <summary>
-    /// Cozy 3D procedural animation for the Animal Crossing-style Star-Angler chibi character
-    /// and 3D Driftwood Lantern Rod (walking waddle, limb swing, breathing, cast/reel flex, lantern flicker).
+    /// Cozy 3D Animal Crossing-style procedural animation for the sculpted Star-Angler chibi
+    /// and Driftwood Lantern Rod: walking waddle, squash-and-stretch hops, head tilt,
+    /// fluttering knit scarf tail, articulated limbs, rod arc flex, and warm lantern flicker.
     /// </summary>
     public class StarAnglerAnimator : MonoBehaviour
     {
         [SerializeField] private Transform bodyTransform;
+        [SerializeField] private Transform headTransform;
+        [SerializeField] private Transform scarfTailTransform;
         [SerializeField] private Transform leftLegTransform;
         [SerializeField] private Transform rightLegTransform;
         [SerializeField] private Transform leftArmTransform;
@@ -19,7 +22,9 @@ namespace StarFishing.Fishing
         private Vector3 _baseBodyScale = Vector3.one;
         private Vector3 _baseBodyPos;
         private Vector3 _baseRodEuler;
-        private float _baseLanternIntensity = 2.6f;
+        private Quaternion _baseHeadRot = Quaternion.identity;
+        private Quaternion _baseScarfRot = Quaternion.identity;
+        private float _baseLanternIntensity = 3.2f;
 
         private FishingState _state = FishingState.Idle;
         private float _charge01;
@@ -34,6 +39,14 @@ namespace StarFishing.Fishing
             {
                 _baseBodyScale = bodyTransform.localScale;
                 _baseBodyPos = bodyTransform.localPosition;
+            }
+            if (headTransform != null)
+            {
+                _baseHeadRot = headTransform.localRotation;
+            }
+            if (scarfTailTransform != null)
+            {
+                _baseScarfRot = scarfTailTransform.localRotation;
             }
             if (rodPivotTransform != null)
             {
@@ -64,40 +77,101 @@ namespace StarFishing.Fishing
             float dt = Time.deltaTime;
             _stateTimer += dt;
 
-            // Warm lantern light flicker
+            // Warm cozy lantern flicker
             if (lanternLight != null)
             {
-                float flicker = Mathf.Sin(t * 5.2f) * 0.14f + Mathf.Sin(t * 11.7f) * 0.06f;
+                float flicker = Mathf.Sin(t * 5.2f) * 0.18f + Mathf.Sin(t * 11.7f) * 0.08f;
                 lanternLight.intensity = _baseLanternIntensity + flicker;
             }
 
-            // Walking waddle + leg/arm swing
+            // Walking waddle cycle
             if (_walkSpeed01 > 0.05f && _state == FishingState.Idle)
             {
-                _walkCycle += dt * 11.5f * _walkSpeed01;
+                _walkCycle += dt * 11.8f * _walkSpeed01;
             }
             else
             {
                 _walkCycle = Mathf.Lerp(_walkCycle, Mathf.Round(_walkCycle / Mathf.PI) * Mathf.PI, dt * 8f);
             }
 
-            float swing = Mathf.Sin(_walkCycle) * 28f * _walkSpeed01;
+            float swing = Mathf.Sin(_walkCycle) * 30f * _walkSpeed01;
             if (leftLegTransform != null) leftLegTransform.localRotation = Quaternion.Euler(swing, 0f, 0f);
             if (rightLegTransform != null) rightLegTransform.localRotation = Quaternion.Euler(-swing, 0f, 0f);
-            if (leftArmTransform != null) leftArmTransform.localRotation = Quaternion.Euler(-swing * 0.7f, 0f, 12f);
-            if (rightArmTransform != null) rightArmTransform.localRotation = Quaternion.Euler(swing * 0.35f - 28f, 0f, -10f);
 
-            // Body breathing, walk hop, and fishing lean
+            // Expressive arms
+            float leftArmPitch = -swing * 0.72f;
+            float rightArmPitch = swing * 0.32f - 28f;
+            if (_state == FishingState.ChargingCast)
+            {
+                rightArmPitch = Mathf.Lerp(-28f, -58f, _charge01);
+                leftArmPitch = Mathf.Lerp(0f, -24f, _charge01);
+            }
+            else if (_state == FishingState.Casting)
+            {
+                float castT = Mathf.Clamp01(_stateTimer / 0.24f);
+                rightArmPitch = Mathf.Lerp(-55f, 12f, castT);
+            }
+            else if (_state == FishingState.Reeling)
+            {
+                rightArmPitch = -36f + Mathf.Sin(t * 14f) * 6f;
+                leftArmPitch = -32f + Mathf.Cos(t * 14f) * 10f;
+            }
+            else if (_state == FishingState.CatchResult)
+            {
+                leftArmPitch = -115f + Mathf.Sin(t * 8f) * 8f;
+                rightArmPitch = -55f;
+            }
+
+            if (leftArmTransform != null)
+            {
+                leftArmTransform.localRotation = Quaternion.Slerp(
+                    leftArmTransform.localRotation,
+                    Quaternion.Euler(leftArmPitch, 0f, 12f),
+                    dt * 12f);
+            }
+            if (rightArmTransform != null)
+            {
+                rightArmTransform.localRotation = Quaternion.Slerp(
+                    rightArmTransform.localRotation,
+                    Quaternion.Euler(rightArmPitch, 0f, -10f),
+                    dt * 12f);
+            }
+
+            // Cute expressive head bob & tilt
+            if (headTransform != null)
+            {
+                float headTiltZ = Mathf.Sin(t * 1.4f) * 3.5f - Mathf.Sin(_walkCycle) * 4.5f * _walkSpeed01;
+                float headPitch = Mathf.Sin(t * 2.1f) * 2.0f;
+                if (_state == FishingState.BiteAlert) headPitch = -10f;
+                else if (_state == FishingState.CatchResult) headPitch = -14f + Mathf.Sin(t * 6f) * 3f;
+                else if (_state == FishingState.WaitingForBite) headPitch = 6f + Mathf.Sin(t * 1.2f) * 2.5f;
+
+                Quaternion targetHead = _baseHeadRot * Quaternion.Euler(headPitch, 0f, headTiltZ);
+                headTransform.localRotation = Quaternion.Slerp(headTransform.localRotation, targetHead, dt * 8f);
+            }
+
+            // Cozy fluttering knit scarf tail in the twilight breeze!
+            if (scarfTailTransform != null)
+            {
+                float breeze = Mathf.Sin(t * 3.2f) * 7.5f + Mathf.Sin(t * 5.8f) * 3.0f;
+                float walkLift = _walkSpeed01 * 18f + Mathf.Abs(Mathf.Sin(_walkCycle)) * 6f * _walkSpeed01;
+                scarfTailTransform.localRotation = _baseScarfRot * Quaternion.Euler(walkLift + breeze * 0.6f, 0f, breeze);
+            }
+
+            // Body breathing, squash-and-stretch walk hop, and fishing lean
             if (bodyTransform != null)
             {
-                float breath = Mathf.Sin(t * 2.4f) * 0.02f;
-                float hopY = Mathf.Abs(Mathf.Sin(_walkCycle)) * 0.09f * _walkSpeed01;
-                float waddleZ = Mathf.Sin(_walkCycle) * 4.5f * _walkSpeed01;
-                float leanX = 0f;
+                float breath = Mathf.Sin(t * 2.4f) * 0.022f;
+                float hop01 = Mathf.Abs(Mathf.Sin(_walkCycle)) * _walkSpeed01;
+                float hopY = hop01 * 0.10f;
+                float waddleZ = Mathf.Sin(_walkCycle) * 5.0f * _walkSpeed01;
+                float leanX = _walkSpeed01 * 4.5f;
+                float squash = (hop01 - 0.5f) * 0.05f * _walkSpeed01;
 
                 if (_state == FishingState.BiteAlert)
                 {
                     hopY = Mathf.Abs(Mathf.Sin(_stateTimer * 16f)) * 0.18f;
+                    squash = hopY * 0.35f;
                 }
                 else if (_state == FishingState.Reeling)
                 {
@@ -105,7 +179,8 @@ namespace StarFishing.Fishing
                 }
                 else if (_state == FishingState.CatchResult)
                 {
-                    hopY = Mathf.Abs(Mathf.Sin(_stateTimer * 7f)) * 0.16f * Mathf.Exp(-_stateTimer * 1.4f);
+                    hopY = Mathf.Abs(Mathf.Sin(_stateTimer * 7f)) * 0.18f * Mathf.Exp(-_stateTimer * 1.3f);
+                    squash = hopY * 0.35f;
                 }
                 else if (_state == FishingState.ChargingCast)
                 {
@@ -113,18 +188,18 @@ namespace StarFishing.Fishing
                 }
 
                 bodyTransform.localScale = new Vector3(
-                    _baseBodyScale.x * (1f - breath * 0.4f),
-                    _baseBodyScale.y * (1f + breath),
-                    _baseBodyScale.z * (1f - breath * 0.4f)
+                    _baseBodyScale.x * (1f - breath * 0.4f - squash * 0.5f),
+                    _baseBodyScale.y * (1f + breath + squash),
+                    _baseBodyScale.z * (1f - breath * 0.4f - squash * 0.5f)
                 );
                 bodyTransform.localPosition = _baseBodyPos + new Vector3(0f, hopY, 0f);
                 bodyTransform.localRotation = Quaternion.Euler(leanX, 0f, waddleZ);
             }
 
-            // 3D Rod pitch flex (positive X tilts forward toward water, negative X pulls back)
+            // 3D Driftwood Lantern Rod flex
             if (rodPivotTransform != null)
             {
-                float targetPitch = _baseRodEuler.x + Mathf.Sin(t * 1.8f) * 1.8f;
+                float targetPitch = _baseRodEuler.x + Mathf.Sin(t * 1.8f) * 2.0f;
 
                 switch (_state)
                 {

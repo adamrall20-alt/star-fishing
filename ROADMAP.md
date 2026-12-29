@@ -45,8 +45,8 @@ These details apply across the entire Beta and are built incrementally in the mi
 - [x] Initialize Unity 6 (`6000.7.1f1`) project in `/Users/adam/Documents/GitHub/star-fishing`
 - [x] Configure **2D URP** (`com.unity.render-pipelines.universal`), **2D Animation** (`com.unity.2d.animation`), **2D Tilemap Extras**, **TextMeshPro**, **Input System**, and **Unity Test Framework**
 - [x] Create `Assets/_Project/` folder hierarchy (`Art`, `Audio`, `Prefabs`, `Scenes`, `ScriptableObjects`, `Scripts`, `Shaders`, `UI`)
-- [ ] Configure 16:9 reference resolution (`1920×1080`), 2D URP Global Bloom volume, and pixel-per-unit (`100 PPU`) defaults *(on first open in Unity Editor)*
-- [x] Create empty starter scenes (`Boot.unity`, `MainMenu.unity`, `World_Beta.unity`) *(register in Build Settings on first open)*
+- [x] Configure 16:9 reference resolution (`1920×1080`), 2D URP Global Bloom volume, and pixel-per-unit (`100 PPU`) defaults
+- [x] Create empty starter scenes (`Boot.unity`, `MainMenu.unity`, `World_Beta.unity`) and register in Build Settings
 - [x] Create `StarFishing.Runtime.asmdef` and `StarFishing.Tests.EditMode.asmdef` assembly definitions
 
 ### Assets Needed for M0
@@ -59,18 +59,18 @@ These details apply across the entire Beta and are built incrementally in the mi
 **Goal:** Nail the *Fisch*-inspired fishing feel before building the full world.
 
 ### Tasks
-- [ ] Implement `FishingStateMachine` (`Idle → ChargingCast → Casting → WaitingForBite → Reeling → CatchResult`)
-- [ ] Build **Cast Charge Bar** with a "Perfect Cast" gold sweet-spot (+15% luck bonus)
-- [ ] Build **Curved Glowing Fishing Line** (`LineRenderer` with quadratic Bezier arc + bobber splash/ripple)
-- [ ] Build **Bite Alert** (bobber dip, exclamation star pop, configurable wait window)
-- [ ] Build **Fisch-Style Reeling Minigame**:
-  - Cloud-framed horizontal/vertical tension bar
-  - Player-controlled Lantern Zone (hold Space/Click to push, release to drift back)
+- [x] Implement `FishingStateMachine` (`Idle → ChargingCast → Casting → WaitingForBite → BiteAlert → Reeling → CatchResult`, with cozy Auto-Hook)
+- [x] Build **Cast Charge Bar** with a "Perfect Cast" gold sweet-spot (+15% luck bonus)
+- [x] Build **Curved Glowing Fishing Line** (`LineRenderer` with quadratic Bezier arc + bobber splash/ripple)
+- [x] Build **Bite Alert** (bobber dip, exclamation star pop, auto-hook window)
+- [x] Build **Fisch-Style Reeling Minigame**:
+  - Cloud-framed horizontal tension bar
+  - Player-controlled Lantern Zone (hold Space/Click to push right, release to drift left)
   - Circular Starlight Progress Ring (fills while aligned, drains slowly when off-target)
   - Escape state with gentle *"It slipped back into the stars..."* feedback
-- [ ] Implement **4 Fish AI Movement Patterns** (`LazyDrifter`, `ZigZagDart`, `GravityPulse`, `ShootingStarDash`)
-- [ ] Build temporary **Catch Result Popup** showing caught name, weight, rarity, and Starbit value
-- [ ] Add EditMode unit tests for `LootTableResolver` and `MutationRoller`
+- [x] Implement **4 Fish AI Movement Patterns** (`LazyDrifter`, `ZigZagDart`, `GravityPulse`, `ShootingStarDash`)
+- [x] Build **Catch Result Popup** showing caught illustration, name, weight, rarity, mutation, and Starbit value
+- [x] Add EditMode unit tests for `LootTableResolver`, `MutationRoller`, and `FishAIController`
 
 ### Assets Needed for M1 (Placeholders OK, Final Swapped in M7–M8)
 - `ui_fishing_bar_frame.png` (soft cloud-shaped tension bar frame)

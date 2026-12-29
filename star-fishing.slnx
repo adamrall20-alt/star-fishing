@@ -1,0 +1,7 @@
+﻿<Solution>
+  <Project Path="StarFishing.Runtime.csproj" />
+  <Project Path="StarFishing.Tests.EditMode.csproj" />
+  <Project Path="StarFishing.Editor.csproj" />
+  <Project Path="Assembly-CSharp.csproj" />
+  <Project Path="Assembly-CSharp-Editor.csproj" />
+</Solution>

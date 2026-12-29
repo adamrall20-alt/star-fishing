@@ -1,7 +1,11 @@
 # Star Fishing! — Visual Style Guide
 
-**Selected Direction:** Cozy Chibi Diorama (Animal Crossing–inspired 2.5D storybook illustration)  
-**Reference Sheet:** [style-exploration.jpg](design/style-exploration.jpg) — Panel 2
+**Selected Direction:** Cozy Chibi Diorama (Animal Crossing–inspired 2.5D storybook illustration) infused with **Muse Dash–inspired vibrant purple/pink/cyan sky lighting**, **Animal Crossing soft cloudy UI**, and **Stardew Valley cozy town layout**.  
+**Reference Sheets:**
+- [style-exploration.jpg](design/style-exploration.jpg) — Panel 2 (Chibi Diorama Character & Environment Style)
+- [ref-colors-muse-dash.jpg](design/ref-colors-muse-dash.jpg) — Vibrant pink/purple/cyan sky & lighting energy
+- [ref-ui-animal-crossing.jpg](design/ref-ui-animal-crossing.jpg) — Soft curved cream-cloud UI & bubbly pill badges
+- [ref-world-stardew.jpg](design/ref-world-stardew.jpg) — Cozy interconnected town/island layout & landmarks
 
 ---
 
@@ -20,14 +24,24 @@
 
 ## 2. Color Palette
 
-### Twilight Sky & Water (Cool Base)
+### Twilight Sky & Water (Vibrant Muse-Dash–Infused Base)
 | Role | Hex | Usage |
 | :--- | :--- | :--- |
 | Deep Night Indigo | `#2C3266` | Upper night sky, deep water shadows |
-| Periwinkle Dusk | `#4F5896` | Mid-sky gradient, distant water reflections |
-| Soft Lavender Mist | `#8E84B8` | Cloud shadows, horizon blend |
-| Pastel Peach Horizon | `#E5C5D2` | Warm low-horizon glow behind clouds |
-| Cream Cloud Highlight | `#F7E8DF` | Sunlit/moonlit cloud tops, foam highlights |
+| Electric Violet Sky | `#7B4AE2` | Vivid purple sky lighting, Aurora & Eclipse glow |
+| Muse-Pop Magenta | `#FF5CA8` | Bright pink horizon lighting, Neon Aurora ribbons, rare VFX |
+| Pastel Lavender Mist | `#B892FF` | Cloud midtones, dreamy twilight transitions |
+| Electric Starlight Cyan | `#4CE6FF` | Aurora highlights, Prism Lake reflections, Mythic sparkles |
+| Cotton-Candy Peach | `#FFBFD3` | Warm low-horizon cloud highlights |
+| Cream Cloud Highlight | `#FFF4E8` | Moonlit cloud tops, foam highlights |
+
+### Soft Cloudy UI Palette (Animal Crossing–Inspired)
+| Role | Hex | Usage |
+| :--- | :--- | :--- |
+| Cloud Cream Panel | `#FFF9E6` | Curved bean/cloud inventory, Atlas, dialogue & quest cards |
+| Mint Pill Accent | `#52D1B8` | Primary circular/pill action buttons |
+| Berry Pink Accent | `#FF6EB4` | Quest notifications, "NEW!" badges, favorite stars |
+| Starbit Gold Pill | `#FFD447` | Currency counter, rarity stars, completion stamps |
 
 ### Warm Lantern & Starlight (Accents & VFX)
 | Role | Hex | Usage |

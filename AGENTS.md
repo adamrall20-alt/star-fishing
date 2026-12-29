@@ -31,7 +31,7 @@ Do not contradict these documents without discussing the change with the user fi
 
 ## 3. Core Engineering Principles
 
-- **Engine & Pipeline:** Unity 6 (`6000.7.1f1`) with **2D URP (Universal Render Pipeline)** and **Input System** (supporting keyboard + mouse).
+- **Engine & Pipeline:** Unity 6 (`6000.7.1f1`) with **3D URP (Universal Render Pipeline)** for an Animal Crossing–style walkable 3D chibi diorama world, paired with **2D cloudy UI & illustrated catch cards** and **Input System** (supporting keyboard + mouse).
 - **WebGL-First Compatibility:** Everything must work cleanly in **WebGL** as well as macOS/Windows desktop (no desktop-only threading hacks, use JSON local storage compatible with WebGL, keep texture compression & audio memory lean).
 - **Data-Driven Architecture:** Define all Star-Catches, Rods, Baits, Weather Events, Quests, and Locations as **`ScriptableObject`** assets—never hardcode content tables inside MonoBehaviours.
 - **Modular & Clean C#:** Put all project scripts under `Assets/_Project/Scripts/` organized by domain (`Core`, `Player`, `Fishing`, `World`, `Progression`, `UI`). Use namespaces (`StarFishing.*`).

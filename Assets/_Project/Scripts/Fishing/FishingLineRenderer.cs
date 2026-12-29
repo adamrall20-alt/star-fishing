@@ -4,7 +4,8 @@ using UnityEngine;
 namespace StarFishing.Fishing
 {
     /// <summary>
-    /// Renders the glowing quadratic Bezier fishing line, bobber motion, and expanding starlight ripples.
+    /// Renders the 3D glowing quadratic Bezier fishing line, 3D star bobber motion,
+    /// and flat-on-water expanding starlight ripples.
     /// </summary>
     public class FishingLineRenderer : MonoBehaviour
     {
@@ -16,8 +17,8 @@ namespace StarFishing.Fishing
 
         [Header("Line Style")]
         [SerializeField] private int curveSegments = 24;
-        [SerializeField] private float waitingSag = 0.85f;
-        [SerializeField] private float reelingSag = 0.12f;
+        [SerializeField] private float waitingSag = 0.95f;
+        [SerializeField] private float reelingSag = 0.14f;
 
         private readonly List<RippleEffect> _ripples = new List<RippleEffect>();
         private Vector3 _waterTargetPos;
@@ -76,12 +77,12 @@ namespace StarFishing.Fishing
             }
             else if (state == FishingState.WaitingForBite)
             {
-                SpawnRipple(_waterTargetPos, 1.35f, 0.9f);
-                _rippleCooldown = 0.9f;
+                SpawnRipple(_waterTargetPos, 1.8f, 0.95f);
+                _rippleCooldown = 0.95f;
             }
             else if (state == FishingState.BiteAlert)
             {
-                SpawnRipple(_waterTargetPos, 2.0f, 0.7f);
+                SpawnRipple(_waterTargetPos, 2.6f, 0.75f);
             }
         }
 
@@ -105,49 +106,49 @@ namespace StarFishing.Fishing
             {
                 _castTimer += Time.deltaTime;
                 float u = Mathf.Clamp01(_castTimer / _castDuration);
-                float arcHeight = Mathf.Sin(u * Mathf.PI) * 2.4f;
+                float arcHeight = Mathf.Sin(u * Mathf.PI) * 3.0f;
                 Vector3 pos = Vector3.Lerp(start, _waterTargetPos, u);
                 pos.y += arcHeight;
                 bobberTransform.position = pos;
-                DrawBezier(start, pos, 0.25f);
+                DrawBezier(start, pos, 0.28f);
                 return;
             }
 
-            // Floating / biting / reeling bobber motion
             Vector3 bobPos = _waterTargetPos;
             float sag = waitingSag;
 
             if (_state == FishingState.WaitingForBite)
             {
-                bobPos.y += Mathf.Sin(Time.time * 3.0f) * 0.08f;
+                bobPos.y += Mathf.Sin(Time.time * 3.0f) * 0.10f;
                 _rippleCooldown -= Time.deltaTime;
                 if (_rippleCooldown <= 0f)
                 {
-                    SpawnRipple(bobPos, 1.25f, 1.15f);
+                    SpawnRipple(bobPos, 1.6f, 1.15f);
                     _rippleCooldown = 1.25f;
                 }
             }
             else if (_state == FishingState.BiteAlert)
             {
-                bobPos.y -= 0.22f + Mathf.Sin(Time.time * 30f) * 0.05f;
-                sag = 0.25f;
+                bobPos.y -= 0.26f + Mathf.Sin(Time.time * 30f) * 0.06f;
+                sag = 0.28f;
             }
             else if (_state == FishingState.Reeling)
             {
-                bobPos.x += Mathf.Sin(Time.time * 9.5f) * 0.35f;
-                bobPos.y += Mathf.Cos(Time.time * 13f) * 0.12f;
+                bobPos.x += Mathf.Sin(Time.time * 9.5f) * 0.45f;
+                bobPos.z += Mathf.Cos(Time.time * 11f) * 0.35f;
+                bobPos.y += Mathf.Cos(Time.time * 13f) * 0.10f;
                 sag = reelingSag;
 
                 _rippleCooldown -= Time.deltaTime;
                 if (_rippleCooldown <= 0f)
                 {
-                    SpawnRipple(bobPos, 1.5f, 0.65f);
+                    SpawnRipple(bobPos, 1.9f, 0.65f);
                     _rippleCooldown = 0.42f;
                 }
             }
             else if (_state == FishingState.CatchResult)
             {
-                bobPos = Vector3.Lerp(bobberTransform.position, start + new Vector3(0.4f, -0.5f, 0f), Time.deltaTime * 6f);
+                bobPos = Vector3.Lerp(bobberTransform.position, start + Vector3.down * 0.4f, Time.deltaTime * 6f);
                 sag = 0.15f;
             }
 
@@ -171,7 +172,6 @@ namespace StarFishing.Fishing
                 float t = i / (float)(curveSegments - 1);
                 float omt = 1f - t;
                 Vector3 pt = (omt * omt * p0) + (2f * omt * t * mid) + (t * t * p2);
-                pt.z = -0.2f;
                 lineRenderer.SetPosition(i, pt);
             }
         }
@@ -180,13 +180,13 @@ namespace StarFishing.Fishing
         {
             if (rippleSprite == null) return;
 
-            GameObject go = new GameObject("StarRipple");
-            go.transform.position = new Vector3(pos.x, pos.y - 0.05f, -0.1f);
-            go.transform.localScale = new Vector3(0.25f, 0.14f, 1f);
+            GameObject go = new GameObject("StarRipple3D");
+            go.transform.position = new Vector3(pos.x, pos.y + 0.04f, pos.z);
+            go.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+            go.transform.localScale = Vector3.one * 0.35f;
 
             SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = rippleSprite;
-            sr.sortingOrder = 5;
             sr.color = new Color(1f, 0.95f, 0.82f, 0.85f);
 
             _ripples.Add(new RippleEffect
@@ -209,9 +209,8 @@ namespace StarFishing.Fishing
 
                 if (r.go != null)
                 {
-                    float s = Mathf.Lerp(0.25f, r.maxScale, u);
-                    // Squashed vertically for 2.5D water perspective
-                    r.go.transform.localScale = new Vector3(s, s * 0.52f, 1f);
+                    float s = Mathf.Lerp(0.35f, r.maxScale, u);
+                    r.go.transform.localScale = Vector3.one * s;
                 }
                 if (r.sr != null)
                 {

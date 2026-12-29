@@ -43,6 +43,7 @@ namespace StarFishing.Fishing
         [SerializeField] private List<CatchDefinition> catchPool = new List<CatchDefinition>();
 
         public FishingState CurrentState { get; private set; } = FishingState.Idle;
+        public bool CanFish { get; private set; } = true;
         public float CastCharge01 { get; private set; }
         public float PerfectZoneMin => perfectZoneMin;
         public float PerfectZoneMax => perfectZoneMax;
@@ -57,6 +58,7 @@ namespace StarFishing.Fishing
         public CatchDefinition ActiveHookedCatch { get; private set; }
 
         public event Action<FishingState> OnStateChanged;
+        public event Action<bool> OnCanFishChanged;
         public event Action<bool> OnCastReleased;
         public event Action<CaughtStarInstance> OnCatchSucceeded;
         public event Action<string> OnCatchEscaped;
@@ -89,7 +91,7 @@ namespace StarFishing.Fishing
             switch (CurrentState)
             {
                 case FishingState.Idle:
-                    if (actionDown)
+                    if (CanFish && actionDown)
                     {
                         CastCharge01 = 0f;
                         _chargeDirection = 1f;
@@ -139,6 +141,17 @@ namespace StarFishing.Fishing
                         TransitionTo(FishingState.Idle);
                     }
                     break;
+            }
+        }
+
+        public void SetCanFish(bool canFish, Transform spotMinPoint, Transform spotMaxPoint)
+        {
+            if (spotMinPoint != null) waterCastMinPoint = spotMinPoint;
+            if (spotMaxPoint != null) waterCastMaxPoint = spotMaxPoint;
+            if (CanFish != canFish)
+            {
+                CanFish = canFish;
+                OnCanFishChanged?.Invoke(CanFish);
             }
         }
 
@@ -323,10 +336,10 @@ namespace StarFishing.Fishing
 
         private Vector3 ComputeWaterLandingPosition(float charge01)
         {
-            Vector3 minP = waterCastMinPoint != null ? waterCastMinPoint.position : new Vector3(1.5f, -1.6f, 0f);
-            Vector3 maxP = waterCastMaxPoint != null ? waterCastMaxPoint.position : new Vector3(5.8f, -1.0f, 0f);
+            Vector3 minP = waterCastMinPoint != null ? waterCastMinPoint.position : new Vector3(13.5f, 0.05f, 0f);
+            Vector3 maxP = waterCastMaxPoint != null ? waterCastMaxPoint.position : new Vector3(19.5f, 0.05f, 0f);
             Vector3 pos = Vector3.Lerp(minP, maxP, Mathf.Clamp01(charge01));
-            pos.y += UnityEngine.Random.Range(-0.18f, 0.18f);
+            pos.z += UnityEngine.Random.Range(-0.85f, 0.85f);
             return pos;
         }
 

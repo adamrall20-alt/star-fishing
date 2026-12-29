@@ -15,6 +15,7 @@ namespace StarFishing.UI
 
         [Header("Idle Prompt")]
         [SerializeField] private GameObject idlePromptRoot;
+        [SerializeField] private Text idlePromptText;
 
         [Header("Cast Charge Bar")]
         [SerializeField] private GameObject chargeBarRoot;
@@ -54,6 +55,7 @@ namespace StarFishing.UI
             if (stateMachine != null)
             {
                 stateMachine.OnStateChanged += HandleStateChanged;
+                stateMachine.OnCanFishChanged += HandleCanFishChanged;
                 stateMachine.OnCastReleased += HandleCastReleased;
                 stateMachine.OnCatchEscaped += HandleCatchEscaped;
             }
@@ -64,6 +66,7 @@ namespace StarFishing.UI
             if (stateMachine != null)
             {
                 stateMachine.OnStateChanged -= HandleStateChanged;
+                stateMachine.OnCanFishChanged -= HandleCanFishChanged;
                 stateMachine.OnCastReleased -= HandleCastReleased;
                 stateMachine.OnCatchEscaped -= HandleCatchEscaped;
             }
@@ -75,6 +78,7 @@ namespace StarFishing.UI
             if (stateMachine != null)
             {
                 HandleStateChanged(stateMachine.CurrentState);
+                HandleCanFishChanged(stateMachine.CanFish);
             }
             if (toastRoot != null)
             {
@@ -112,6 +116,16 @@ namespace StarFishing.UI
             if (chargeBarRoot != null) chargeBarRoot.SetActive(state == FishingState.ChargingCast);
             if (biteAlertRoot != null) biteAlertRoot.SetActive(state == FishingState.BiteAlert);
             if (reelBarRoot != null) reelBarRoot.SetActive(state == FishingState.Reeling);
+        }
+
+        private void HandleCanFishChanged(bool canFish)
+        {
+            if (idlePromptText != null)
+            {
+                idlePromptText.text = canFish
+                    ? "★ Hold [Space / Click] to Cast Starline!"
+                    : "WASD to Walk Around  •  Go to the Glowing Pier Tip to Fish!";
+            }
         }
 
         private void HandleCastReleased(bool wasPerfect)

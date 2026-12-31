@@ -28,6 +28,7 @@ namespace StarFishing.Player
         [SerializeField] private StarAnglerAnimator anglerAnimator;
         [SerializeField] private PlayerInteractionController interactionController;
         [SerializeField] private PlayerFootstepAudio footstepAudio;
+        [SerializeField] private CozyFollowCamera3D followCamera;
 
         public bool IsMoving { get; private set; }
         public float NormalizedMoveSpeed { get; private set; }
@@ -53,6 +54,10 @@ namespace StarFishing.Player
             {
                 footstepAudio = GetComponent<PlayerFootstepAudio>();
             }
+            if (followCamera == null)
+            {
+                followCamera = FindFirstObjectByType<CozyFollowCamera3D>();
+            }
         }
 
         private void Update()
@@ -73,6 +78,10 @@ namespace StarFishing.Player
 
             Vector2 input = ReadMoveInput();
             Vector3 moveDir = new Vector3(input.x, 0f, input.y);
+            if (followCamera != null)
+            {
+                moveDir = Quaternion.Euler(0f, followCamera.CurrentYaw, 0f) * moveDir;
+            }
             if (moveDir.sqrMagnitude > 1f)
             {
                 moveDir.Normalize();
@@ -184,8 +193,8 @@ namespace StarFishing.Player
 
             float x = 0f;
             float y = 0f;
-            if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) x -= 1f;
-            if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) x += 1f;
+            if (kb.aKey.isPressed) x -= 1f;
+            if (kb.dKey.isPressed) x += 1f;
             if (kb.sKey.isPressed || kb.downArrowKey.isPressed) y -= 1f;
             if (kb.wKey.isPressed || kb.upArrowKey.isPressed) y += 1f;
             return new Vector2(x, y);

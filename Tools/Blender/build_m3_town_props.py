@@ -59,15 +59,22 @@ def build_momos_shop():
     make_box("Chimney_Stack", (0.38, 0.38, 0.85), loc=(0.72, 0.35, 2.88), bevel_w=0.04, mat_name="Mat_Cobblestone")
     make_box("Chimney_Cap", (0.48, 0.48, 0.10), loc=(0.72, 0.35, 3.33), bevel_w=0.025, mat_name="Mat_Terracotta")
 
-    # Front wooden door (offset left, facing -Y)
-    make_box("Door_Frame", (0.76, 0.14, 1.22), loc=(-0.58, -1.03, 0.84), bevel_w=0.025, mat_name="Mat_DarkTimber")
-    make_box("Door_Leaf", (0.62, 0.10, 1.12), loc=(-0.58, -1.05, 0.80), bevel_w=0.02, mat_name="Mat_CocoaWood")
-    make_uv_sphere("Door_Knob", radius=0.045, loc=(-0.36, -1.12, 0.78), mat_name="Mat_Brass")
+    # Front wooden door (offset left, facing -Y, non-overlapping perimeter frame)
+    make_box("Door_Frame_L", (0.08, 0.10, 1.22), loc=(-0.92, -1.07, 0.84), bevel_w=0.02, mat_name="Mat_DarkTimber")
+    make_box("Door_Frame_R", (0.08, 0.10, 1.22), loc=(-0.24, -1.07, 0.84), bevel_w=0.02, mat_name="Mat_DarkTimber")
+    make_box("Door_Frame_Top", (0.76, 0.10, 0.09), loc=(-0.58, -1.07, 1.40), bevel_w=0.02, mat_name="Mat_DarkTimber")
+    make_box("Door_Leaf", (0.60, 0.05, 1.12), loc=(-0.58, -1.045, 0.80), bevel_w=0.015, mat_name="Mat_CocoaWood")
+    make_uv_sphere("Door_Knob", radius=0.045, loc=(-0.36, -1.10, 0.78), mat_name="Mat_Brass")
 
-    # Warm arched display window (offset right, facing -Y)
-    make_box("Window_Frame", (0.96, 0.14, 0.84), loc=(0.56, -1.03, 1.02), bevel_w=0.03, mat_name="Mat_DarkTimber")
-    make_box("Window_Glow", (0.80, 0.08, 0.68), loc=(0.56, -1.06, 1.02), bevel_w=0.02, mat_name="Mat_WindowGlow")
-    make_box("Window_Sill", (1.06, 0.22, 0.09), loc=(0.56, -1.10, 0.58), bevel_w=0.02, mat_name="Mat_CocoaWood")
+    # Warm display window (offset right, facing -Y, non-overlapping perimeter frame + mullions)
+    make_box("Window_Frame_L", (0.08, 0.10, 0.84), loc=(0.12, -1.07, 1.02), bevel_w=0.02, mat_name="Mat_DarkTimber")
+    make_box("Window_Frame_R", (0.08, 0.10, 0.84), loc=(1.00, -1.07, 1.02), bevel_w=0.02, mat_name="Mat_DarkTimber")
+    make_box("Window_Frame_Top", (0.96, 0.10, 0.08), loc=(0.56, -1.07, 1.40), bevel_w=0.02, mat_name="Mat_DarkTimber")
+    make_box("Window_Frame_Bot", (0.96, 0.10, 0.08), loc=(0.56, -1.07, 0.64), bevel_w=0.02, mat_name="Mat_DarkTimber")
+    make_box("Window_Glow", (0.78, 0.04, 0.66), loc=(0.56, -1.035, 1.02), bevel_w=0.01, mat_name="Mat_WindowGlow")
+    make_box("Window_Mullion_V", (0.05, 0.03, 0.68), loc=(0.56, -1.06, 1.02), bevel_w=0.008, mat_name="Mat_DarkTimber")
+    make_box("Window_Mullion_H", (0.80, 0.03, 0.05), loc=(0.56, -1.06, 1.02), bevel_w=0.008, mat_name="Mat_DarkTimber")
+    make_box("Window_Sill", (1.06, 0.22, 0.09), loc=(0.56, -1.11, 0.58), bevel_w=0.02, mat_name="Mat_CocoaWood")
 
     # Striped awning over front
     num_stripes = 7

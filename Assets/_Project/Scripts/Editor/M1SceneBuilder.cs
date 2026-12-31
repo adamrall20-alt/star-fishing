@@ -500,6 +500,12 @@ namespace StarFishing.Editor
             {
                 so.FindProperty("target").objectReferenceValue = playerRig.root.transform;
                 so.FindProperty("fishingStateMachine").objectReferenceValue = fsm;
+                so.FindProperty("interactionController").objectReferenceValue = playerRig.interactionController;
+            });
+
+            WireSerialized(playerRig.controller, so =>
+            {
+                so.FindProperty("followCamera").objectReferenceValue = followCam;
             });
 
             // 9. EventSystem + Cloudy Animal Crossing HUD Canvas
@@ -653,14 +659,14 @@ namespace StarFishing.Editor
                     obs,
                     "pips_observatory",
                     InteractableKind.BuildingNpc,
-                    "E",
+                    "F",
                     "Talk to Pip",
                     "PIP'S OBSERVATORY",
                     "STAR ATLAS & APPRAISAL",
                     "\"Hoo-hoo! Welcome to Pip's Observatory!\"\nBring your Star-Catches here to record new species in the Star Atlas and trade them for Starbits.",
                     3.2f,
                     new Vector3(0f, 2.8f, 1.4f));
-                CreateWorldSignLabel(obs.transform, "PIP'S OBSERVATORY", new Vector3(0f, 2.25f, 1.95f), 0.11f, CloudCream);
+                CreateFramedBuildingSign(obs.transform, "PIP'S OBSERVATORY", "STAR ATLAS & APPRAISAL", new Vector3(0f, 2.38f, 2.02f), new Vector2(380f, 96f), new Color(0.28f, 0.25f, 0.52f, 1f));
             }
 
             // 4b. Momo's Lantern Shop (North Plaza)
@@ -685,14 +691,14 @@ namespace StarFishing.Editor
                     momoShop,
                     "momos_lantern_shop",
                     InteractableKind.BuildingNpc,
-                    "E",
+                    "F",
                     "Talk to Momo",
                     "MOMO'S LANTERN SHOP",
                     "RODS • BAITS • LANTERNS",
                     "\"Heya, Star-Angler!\" Momo's cozy workshop crafts glowing Lantern Rods and Star-Baits for every twilight tide.",
                     3.1f,
                     new Vector3(0f, 2.6f, 1.3f));
-                CreateWorldSignLabel(momoShop.transform, "MOMO'S LANTERN SHOP", new Vector3(0f, 2.04f, 1.24f), 0.085f, InkBrown);
+                CreateFramedBuildingSign(momoShop.transform, "MOMO'S LANTERN SHOP", "RODS • BAITS • LANTERNS", new Vector3(0f, 2.04f, 1.22f), new Vector2(360f, 84f), Terracotta);
             }
 
             // 4c. Pier Quest Board
@@ -717,18 +723,18 @@ namespace StarFishing.Editor
                     questBoard,
                     "pier_quest_board",
                     InteractableKind.QuestBoard,
-                    "E",
+                    "F",
                     "Check Requests",
                     "NIGHTLY REQUESTS",
                     "STARLIGHT PIER BOARD",
                     "• Pip: Catch 3 Star-Catches to calibrate the Observatory.\n• Momo: Reel in a glowing Ribbon Koi.\n• Sora: Watch for Cotton-Candy Twilight skies.",
                     2.4f,
                     new Vector3(0f, 2.05f, 0f));
-                CreateWorldSignLabel(questBoard.transform, "NIGHTLY REQUESTS", new Vector3(0f, 1.62f, 0.19f), 0.075f, CloudCream);
+                CreateFramedBuildingSign(questBoard.transform, "NIGHTLY REQUESTS", "", new Vector3(0f, 1.62f, 0.19f), new Vector2(260f, 56f), MintTeal);
             }
 
-            // 4d. Star-Jar Display Case (beside Pip's Observatory)
-            GameObject jarCase = InstantiateModel("Prop_StarJarCase.fbx", "StarJarDisplayCase", parent, new Vector3(-5.3f, 0.58f, -2.55f), new Vector3(0f, 35f, 0f), Vector3.one);
+            // 4d. Star-Jar Display Case (beside Pip's Observatory, facing SE toward plaza)
+            GameObject jarCase = InstantiateModel("Prop_StarJarCase.fbx", "StarJarDisplayCase", parent, new Vector3(-5.3f, 0.58f, -2.55f), new Vector3(0f, 145f, 0f), Vector3.one);
             ApplyMaterialMap(jarCase, mats);
             if (jarCase != null)
             {
@@ -749,14 +755,14 @@ namespace StarFishing.Editor
                     jarCase,
                     "star_jar_case",
                     InteractableKind.StarJarCase,
-                    "E",
+                    "F",
                     "Display Catches",
                     "MY STAR-JARS",
                     "PIP'S SHOWCASE",
                     "Six glowing Star-Jar shelves! Place your favorite Star-Catches here to illuminate Starlight Pier.",
                     2.4f,
                     new Vector3(0f, 1.85f, 0f));
-                CreateWorldSignLabel(jarCase.transform, "MY STAR-JARS", new Vector3(0f, 1.56f, 0.30f), 0.075f, InkBrown);
+                CreateFramedBuildingSign(jarCase.transform, "MY STAR-JARS", "", new Vector3(0f, 1.56f, 0.29f), new Vector2(230f, 52f), StarbitGold);
             }
 
             // 4e. Town Signpost
@@ -773,7 +779,7 @@ namespace StarFishing.Editor
                     signpost,
                     "town_signpost",
                     InteractableKind.Sign,
-                    "E",
+                    "F",
                     "Read Sign",
                     "STARLIGHT PIER SIGNPOST",
                     "",
@@ -795,7 +801,7 @@ namespace StarFishing.Editor
                     plaque,
                     "lighthouse_plaque",
                     InteractableKind.Plaque,
-                    "E",
+                    "F",
                     "Read Plaque",
                     "STARLIGHT POINT — EST. 1899",
                     "BRASS PLAQUE",
@@ -804,9 +810,11 @@ namespace StarFishing.Editor
                     new Vector3(0f, 1.45f, 0f));
             }
 
-            // 4g. Two Glowing Fishing Ledge Markers
-            CreateFishingLedgeMarker(parent, "FishingLedge_PierTip", new Vector3(9.85f, 0.67f, 0.0f), mats["Mat_StarLedgeRing"]);
-            CreateFishingLedgeMarker(parent, "FishingLedge_SouthPier", new Vector3(5.4f, 0.67f, -1.35f), mats["Mat_StarLedgeRing"]);
+            // 4g. Stylized Water Bubble Spots (out in the water, off the pier)
+            Material bubbleMat = CreateShaderMaterial("Mat_WaterBubbles", "StarFishing/CozyWaterBubbles");
+            CreateWaterBubbleSpot(parent, "WaterBubbles_PierTip", new Vector3(12.6f, 0.04f, 0.0f), bubbleMat);
+            CreateWaterBubbleSpot(parent, "WaterBubbles_SouthPier", new Vector3(5.8f, 0.04f, -3.6f), bubbleMat);
+            CreateWaterBubbleSpot(parent, "WaterBubbles_NorthPier", new Vector3(7.4f, 0.04f, 3.6f), bubbleMat);
 
             // 5. Lush Pink Star-Blossom Trees (framing North/West/SW without blocking camera sightlines)
             var blossomSpecs = new (string name, Vector3 pos, float rotY, float scale)[]
@@ -926,21 +934,7 @@ namespace StarFishing.Editor
                 }
             }
 
-            // 10. Ambient Glowing Star-Fish Silhouettes lazily swimming near the pier
-            Vector3[] fishCenters =
-            {
-                new Vector3(13.5f, -0.18f, 2.8f),
-                new Vector3(16.2f, -0.22f, -2.6f),
-                new Vector3(8.5f, -0.16f, -4.6f),
-                new Vector3(9.2f, -0.18f, 4.8f),
-            };
-            for (int i = 0; i < fishCenters.Length; i++)
-            {
-                GameObject fish = CreatePrimitive($"AmbientStarFish_{i}", PrimitiveType.Sphere, parent, fishCenters[i], Vector3.zero, new Vector3(0.28f, 0.14f, 0.62f), mats["Mat_StarLedgeRing"], false);
-                refs.starFish.Add(fish.transform);
-            }
-
-            // 11. Cozy Ambient Particle Systems (Twinkling Fireflies / Stardust + Falling Blossom Petals)
+            // 10. Cozy Ambient Particle Systems (Twinkling Fireflies / Stardust + Falling Blossom Petals)
             BuildAmbientParticles(parent);
 
             return refs;
@@ -1500,7 +1494,7 @@ namespace StarFishing.Editor
             GameObject closeBtnGo = CreateImage("CloseInspectButton", inspectCard.transform, pillSprite, MintTeal, new Vector2(260f, 50f));
             closeBtnGo.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -138f);
             Button closeBtn = closeBtnGo.AddComponent<Button>();
-            CreateText("CloseInspectText", closeBtnGo.transform, uiFont, "[E / Esc] Close", 22, FontStyle.Bold, InkBrown);
+            CreateText("CloseInspectText", closeBtnGo.transform, uiFont, "[F / Esc] Close", 22, FontStyle.Bold, InkBrown);
 
             InteractionPromptUI promptUI = canvasGo.AddComponent<InteractionPromptUI>();
             WireSerialized(promptUI, so =>
@@ -1513,6 +1507,8 @@ namespace StarFishing.Editor
                 so.FindProperty("promptKeyText").objectReferenceValue = keyText;
                 so.FindProperty("promptLabelText").objectReferenceValue = labelText;
                 so.FindProperty("promptKeyBg").objectReferenceValue = keyBadge.GetComponent<Image>();
+                so.FindProperty("promptKeyBgRect").objectReferenceValue = keyRt;
+                so.FindProperty("promptLabelRect").objectReferenceValue = labelRt;
                 so.FindProperty("inspectionRoot").objectReferenceValue = inspectRoot;
                 so.FindProperty("inspectionCardRect").objectReferenceValue = inspectCardRt;
                 so.FindProperty("inspectionTitleText").objectReferenceValue = titleText;
@@ -1555,33 +1551,105 @@ namespace StarFishing.Editor
             });
         }
 
-        private static void CreateWorldSignLabel(Transform parent, string text, Vector3 localPos, float charSize, Color color)
+        private static void CreateFramedBuildingSign(
+            Transform parent,
+            string title,
+            string subTitle,
+            Vector3 localPos,
+            Vector2 signSize,
+            Color accentColor)
         {
-            GameObject labelGo = new GameObject("SignLabel3D");
-            labelGo.transform.SetParent(parent, false);
-            labelGo.transform.localPosition = localPos;
-            labelGo.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
-            TextMesh tm = labelGo.AddComponent<TextMesh>();
-            tm.text = text;
-            tm.characterSize = charSize;
-            tm.fontSize = 36;
-            tm.anchor = TextAnchor.MiddleCenter;
-            tm.alignment = TextAlignment.Center;
-            tm.color = color;
+            Font uiFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            GameObject signRoot = new GameObject("BuildingSignCanvas", typeof(RectTransform), typeof(Canvas));
+            signRoot.transform.SetParent(parent, false);
+            signRoot.transform.localPosition = localPos;
+            signRoot.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            signRoot.transform.localScale = Vector3.one * 0.0045f;
+
+            Canvas c = signRoot.GetComponent<Canvas>();
+            c.renderMode = RenderMode.WorldSpace;
+            c.sortingOrder = 2;
+
+            RectTransform canvasRt = signRoot.GetComponent<RectTransform>();
+            canvasRt.sizeDelta = signSize;
+
+            GameObject borderGo = CreateImage("SignBorder", signRoot.transform, null, InkBrown, signSize);
+            RectTransform borderRt = borderGo.GetComponent<RectTransform>();
+            borderRt.anchorMin = Vector2.zero;
+            borderRt.anchorMax = Vector2.one;
+            borderRt.offsetMin = Vector2.zero;
+            borderRt.offsetMax = Vector2.zero;
+
+            GameObject innerGo = CreateImage("SignCream", borderGo.transform, null, CloudCream, Vector2.zero);
+            RectTransform innerRt = innerGo.GetComponent<RectTransform>();
+            innerRt.anchorMin = Vector2.zero;
+            innerRt.anchorMax = Vector2.one;
+            innerRt.offsetMin = new Vector2(8f, 8f);
+            innerRt.offsetMax = new Vector2(-8f, -8f);
+
+            GameObject accentGo = CreateImage("SignAccentStrip", innerGo.transform, null, accentColor, Vector2.zero);
+            RectTransform accRt = accentGo.GetComponent<RectTransform>();
+            accRt.anchorMin = new Vector2(0f, 1f);
+            accRt.anchorMax = new Vector2(1f, 1f);
+            accRt.pivot = new Vector2(0.5f, 1f);
+            accRt.sizeDelta = new Vector2(0f, 12f);
+            accRt.anchoredPosition = Vector2.zero;
+
+            bool hasSub = !string.IsNullOrEmpty(subTitle);
+            Text titleTxt = CreateText("SignTitle", innerGo.transform, uiFont, title, hasSub ? 28 : 26, FontStyle.Bold, InkBrown);
+            RectTransform titleRt = titleTxt.GetComponent<RectTransform>();
+            titleRt.offsetMin = new Vector2(10f, hasSub ? 28f : 6f);
+            titleRt.offsetMax = new Vector2(-10f, -12f);
+            Outline ol = titleTxt.gameObject.AddComponent<Outline>();
+            ol.effectColor = new Color(1f, 1f, 1f, 0.7f);
+            ol.effectDistance = new Vector2(1f, -1f);
+            Shadow sh = titleTxt.gameObject.AddComponent<Shadow>();
+            sh.effectColor = new Color(0.29f, 0.21f, 0.18f, 0.22f);
+            sh.effectDistance = new Vector2(1f, -2f);
+
+            if (hasSub)
+            {
+                Text subTxt = CreateText("SignSub", innerGo.transform, uiFont, subTitle, 17, FontStyle.Bold, accentColor);
+                RectTransform subRt = subTxt.GetComponent<RectTransform>();
+                subRt.offsetMin = new Vector2(10f, 6f);
+                subRt.offsetMax = new Vector2(-10f, -52f);
+            }
         }
 
-        private static void CreateFishingLedgeMarker(Transform parent, string name, Vector3 pos, Material ringMat)
+        private static void CreateWaterBubbleSpot(Transform parent, string name, Vector3 pos, Material bubbleMat)
         {
-            GameObject marker = CreatePrimitive(
-                name,
-                PrimitiveType.Cylinder,
-                parent,
-                pos,
-                Vector3.zero,
-                new Vector3(1.15f, 0.015f, 1.15f),
-                ringMat,
-                false);
-            marker.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+            GameObject spotGo = new GameObject(name);
+            spotGo.transform.SetParent(parent, false);
+            spotGo.transform.position = pos;
+
+            Vector3[] offsets =
+            {
+                new Vector3(0.0f, 0.0f, 0.0f),
+                new Vector3(-0.24f, -0.04f, 0.18f),
+                new Vector3(0.22f, -0.02f, -0.16f),
+                new Vector3(0.08f, 0.02f, 0.26f),
+                new Vector3(-0.18f, 0.01f, -0.22f),
+            };
+            float[] scales = { 0.18f, 0.13f, 0.15f, 0.11f, 0.12f };
+
+            Transform[] bubbleTransforms = new Transform[offsets.Length];
+            for (int i = 0; i < offsets.Length; i++)
+            {
+                GameObject b = CreatePrimitive($"Bubble_{i}", PrimitiveType.Sphere, spotGo.transform, offsets[i], Vector3.zero, Vector3.one * scales[i], bubbleMat, false);
+                b.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+                bubbleTransforms[i] = b.transform;
+            }
+
+            WaterBubbleSpot spot = spotGo.AddComponent<WaterBubbleSpot>();
+            WireSerialized(spot, so =>
+            {
+                SerializedProperty arr = so.FindProperty("bubbles");
+                arr.arraySize = bubbleTransforms.Length;
+                for (int i = 0; i < bubbleTransforms.Length; i++)
+                {
+                    arr.GetArrayElementAtIndex(i).objectReferenceValue = bubbleTransforms[i];
+                }
+            });
         }
 
         private static GameObject CreatePrimitive(

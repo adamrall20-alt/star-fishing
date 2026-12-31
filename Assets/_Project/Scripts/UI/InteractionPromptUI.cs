@@ -23,6 +23,8 @@ namespace StarFishing.UI
         [SerializeField] private Text promptKeyText;
         [SerializeField] private Text promptLabelText;
         [SerializeField] private Image promptKeyBg;
+        [SerializeField] private RectTransform promptKeyBgRect;
+        [SerializeField] private RectTransform promptLabelRect;
 
         [Header("Inspection Card")]
         [SerializeField] private GameObject inspectionRoot;
@@ -122,6 +124,7 @@ namespace StarFishing.UI
             if (promptKeyText != null) promptKeyText.text = target.PromptKey;
             if (promptLabelText != null) promptLabelText.text = target.PromptActionText;
             if (promptKeyBg != null) promptKeyBg.color = GoldBadge;
+            ApplyPromptSizing(270f, 52f, 76f);
 
             Camera cam = worldCamera != null ? worldCamera : Camera.main;
             if (cam != null)
@@ -148,10 +151,28 @@ namespace StarFishing.UI
             if (promptKeyText != null) promptKeyText.text = "Space / Click";
             if (promptLabelText != null) promptLabelText.text = "Cast Starline";
             if (promptKeyBg != null) promptKeyBg.color = MintBadge;
+            ApplyPromptSizing(350f, 148f, 172f);
 
             promptRect.anchorMin = promptRect.anchorMax = new Vector2(0.5f, 0f);
             promptRect.pivot = new Vector2(0.5f, 0.5f);
             promptRect.anchoredPosition = new Vector2(0f, 92f + Mathf.Sin(Time.time * 3.0f) * 3f);
+        }
+
+        private void ApplyPromptSizing(float pillWidth, float keyWidth, float labelLeftOffset)
+        {
+            if (promptRect != null)
+            {
+                promptRect.sizeDelta = new Vector2(pillWidth, 54f);
+            }
+            RectTransform keyRt = promptKeyBgRect != null ? promptKeyBgRect : (promptKeyBg != null ? promptKeyBg.rectTransform : null);
+            if (keyRt != null)
+            {
+                keyRt.sizeDelta = new Vector2(keyWidth, 38f);
+            }
+            if (promptLabelRect != null)
+            {
+                promptLabelRect.offsetMin = new Vector2(labelLeftOffset, 0f);
+            }
         }
 
         private void HandleCloseClicked()

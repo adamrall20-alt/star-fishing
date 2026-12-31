@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using StarFishing.Fishing;
 
 namespace StarFishing.Player
@@ -23,15 +24,36 @@ namespace StarFishing.Player
         [SerializeField] private float fishingBackPullZ = -0.7f;
         [SerializeField] private float fishingLookHeight = 0.8f;
 
+        [Header("Camera Orbit")]
+        [SerializeField] private float yawRotateSpeed = 88f;
+        [SerializeField] private float yawSmoothness = 10f;
+        [SerializeField] private PlayerInteractionController interactionController;
+
         [SerializeField] private float followSmoothness = 5.5f;
+
+        public float CurrentYaw => _currentYaw;
+
+        private float _targetYaw;
+        private float _currentYaw;
 
         private void LateUpdate()
         {
             if (target == null) return;
 
+            bool inputLocked = interactionController != null && interactionController.IsInputLocked;
+            if (!inputLocked && Keyboard.current != null)
+            {
+                float yawInput = 0f;
+                if (Keyboard.current.leftArrowKey.isPressed || Keyboard.current.qKey.isPressed) yawInput -= 1f;
+                if (Keyboard.current.rightArrowKey.isPressed || Keyboard.current.eKey.isPressed) yawInput += 1f;
+                _targetYaw += yawInput * yawRotateSpeed * Time.deltaTime;
+            }
+            _currentYaw = Mathf.LerpAngle(_currentYaw, _targetYaw, yawSmoothness * Time.deltaTime);
+            Quaternion yawRot = Quaternion.Euler(0f, _currentYaw, 0f);
+
             bool isFishing = fishingStateMachine != null && fishingStateMachine.CurrentState != FishingState.Idle;
-            Vector3 desiredOffset = exploreOffset;
-            Vector3 desiredLookOffset = exploreLookOffset;
+            Vector3 desiredOffset = yawRot * exploreOffset;
+            Vector3 desiredLookOffset = yawRot * exploreLookOffset;
 
             if (isFishing)
             {
@@ -39,7 +61,7 @@ namespace StarFishing.Player
                 castDir.y = 0f;
                 castDir = castDir.sqrMagnitude > 0.0001f ? castDir.normalized : Vector3.right;
 
-                desiredOffset = exploreOffset + new Vector3(
+                desiredOffset = yawRot * exploreOffset + new Vector3(
                     castDir.x * fishingCameraShift,
                     fishingHeightDelta,
                     castDir.z * fishingCameraShift + fishingBackPullZ);

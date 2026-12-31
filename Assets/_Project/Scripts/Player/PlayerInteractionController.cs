@@ -83,7 +83,7 @@ namespace StarFishing.Player
             int bestIdx = InteractionTargetSelector.SelectBestIndex(transform.position, transform.forward, _candidates);
             SetActiveTarget(bestIdx >= 0 ? all[bestIdx] : null);
 
-            if (ActiveTarget != null && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
+            if (ActiveTarget != null && Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame)
             {
                 OpenInspection(ActiveTarget);
             }
@@ -125,7 +125,7 @@ namespace StarFishing.Player
         {
             Keyboard kb = Keyboard.current;
             if (kb == null) return false;
-            return kb.eKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame;
+            return kb.fKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame;
         }
     }
 }

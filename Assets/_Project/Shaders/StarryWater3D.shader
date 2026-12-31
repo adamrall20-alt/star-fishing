@@ -168,23 +168,28 @@ Shader "StarFishing/StarryWater3D"
                 half3 baseCol = lerp(_ShallowColor.rgb, _MidColor.rgb, smoothstep(0.0, 0.42, depth01));
                 baseCol = lerp(baseCol, _DeepColor.rgb, smoothstep(0.32, 1.0, depth01));
 
-                // Stylized Voronoi caustics dancing in the shallows & mid-water (crisp cel-water ribbons)
+                // Stylized Voronoi caustics dancing softly in the shallows (no harsh deep-water dots)
                 float caustics = voronoi(wp * 0.58 + N.xz * 0.6, t * 1.15);
-                float causticLine = smoothstep(0.46, 0.68, caustics);
-                float shallowMask = 1.0 - smoothstep(0.0, 0.80, depth01);
-                baseCol += _ReflectCyan.rgb * causticLine * (0.18 + shallowMask * 0.34);
+                float causticLine = smoothstep(0.54, 0.78, caustics);
+                float shallowMask = 1.0 - smoothstep(0.0, 0.75, depth01);
+                baseCol += _ReflectCyan.rgb * causticLine * (0.06 + shallowMask * 0.30);
 
-                // Grazing Fresnel twilight sky reflection (Muse-Dash magenta + cyan aurora)
-                float fresnel = pow(1.0 - saturate(dot(N, viewDir)), 3.2);
-                float skyBand = saturate(smoothstep(-8.0, 26.0, wp.x) * 0.65 + 0.35 * sin(wp.y * 0.14 + t * 0.35));
-                half3 skyReflect = lerp(_ReflectCyan.rgb, _ReflectPink.rgb, skyBand);
-                half3 col = lerp(baseCol, skyReflect, saturate(fresnel * 0.68 + 0.10));
+                // Grazing Fresnel + reflected twilight sky gradient (Muse-Dash magenta + cyan aurora)
+                float3 reflDir = reflect(-viewDir, N);
+                half3 envReflect = GlossyEnvironmentReflection(reflDir, 0.22, 1.0);
+                float fresnel = pow(1.0 - saturate(dot(N, viewDir)), 2.0);
+                float skyBand = saturate(reflDir.y * 0.85 + 0.35 + 0.25 * sin(wp.x * 0.08 + t * 0.35));
+                half3 skyReflect = lerp(_ReflectPink.rgb, _ReflectCyan.rgb, skyBand);
+                skyReflect = lerp(skyReflect, envReflect, 0.28);
+                half3 col = lerp(baseCol, skyReflect, saturate(fresnel * 0.78 + 0.20));
 
-                // Crisp moonlight specular glints on wave crests
+                // Broad soft moonlit sheen + crisp moonlight specular glints on wave crests
                 Light mainLight = GetMainLight();
                 float3 halfVec = normalize(mainLight.direction + viewDir);
+                float sheen = pow(saturate(dot(N, halfVec)), 18.0);
                 float spec = pow(saturate(dot(N, halfVec)), 96.0);
-                col += half3(1.0, 0.94, 0.88) * spec * 1.15;
+                col += half3(0.95, 0.88, 1.0) * sheen * 0.28;
+                col += half3(1.0, 0.94, 0.88) * spec * 1.45;
 
                 // Warm lantern point light reflections on the water surface!
                 #if defined(_ADDITIONAL_LIGHTS)
@@ -194,8 +199,9 @@ Shader "StarFishing/StarryWater3D"
                     Light pl = GetAdditionalLight(li, IN.worldPos);
                     float3 plHalf = normalize(pl.direction + viewDir);
                     float plSpec = pow(saturate(dot(N, plHalf)), 32.0);
+                    float plSheen = pow(saturate(dot(N, plHalf)), 10.0);
                     float plDiff = saturate(dot(N, pl.direction) * 0.5 + 0.5);
-                    col += pl.color * (plDiff * 0.25 + plSpec * 1.35) * pl.distanceAttenuation;
+                    col += pl.color * (plDiff * 0.42 + plSpec * 2.1 + plSheen * 0.55) * pl.distanceAttenuation;
                 }
                 #endif
 

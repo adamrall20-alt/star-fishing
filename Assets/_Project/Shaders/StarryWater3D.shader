@@ -2,11 +2,11 @@ Shader "StarFishing/StarryWater3D"
 {
     Properties
     {
-        _ShallowColor ("Shallow Turquoise-Lavender", Color) = (0.34, 0.72, 0.86, 0.84)
-        _MidColor ("Mid Twilight Blue", Color) = (0.24, 0.34, 0.66, 0.94)
-        _DeepColor ("Deep Starlight Indigo", Color) = (0.14, 0.16, 0.38, 0.98)
-        _ReflectPink ("Sky Reflection Pink", Color) = (0.96, 0.48, 0.82, 1)
-        _ReflectCyan ("Aurora Cyan Shimmer", Color) = (0.32, 0.92, 1.00, 1)
+        _ShallowColor ("Shallow Turquoise-Emerald", Color) = (0.28, 0.82, 0.86, 0.84)
+        _MidColor ("Mid Cobalt-Cerulean", Color) = (0.20, 0.44, 0.78, 0.94)
+        _DeepColor ("Deep Starry Indigo", Color) = (0.12, 0.18, 0.44, 0.98)
+        _ReflectPink ("Sky Reflection Pink", Color) = (0.98, 0.52, 0.84, 1)
+        _ReflectCyan ("Aurora Cyan Shimmer", Color) = (0.36, 0.94, 1.00, 1)
         _FoamColor ("Shoreline Foam Cream", Color) = (0.99, 0.96, 1.00, 1)
         _SparkleColor ("Star Sparkle Gold", Color) = (1.00, 0.95, 0.74, 1)
         _BumpMap ("Water Normal Map", 2D) = "bump" {}
@@ -168,11 +168,11 @@ Shader "StarFishing/StarryWater3D"
                 half3 baseCol = lerp(_ShallowColor.rgb, _MidColor.rgb, smoothstep(0.0, 0.42, depth01));
                 baseCol = lerp(baseCol, _DeepColor.rgb, smoothstep(0.32, 1.0, depth01));
 
-                // Stylized Voronoi caustics dancing in the shallows & mid-water
-                float caustics = voronoi(wp * 0.55 + N.xz * 0.6, t * 1.1);
-                float causticLine = smoothstep(0.42, 0.78, caustics);
-                float shallowMask = 1.0 - smoothstep(0.0, 0.78, depth01);
-                baseCol += _ReflectCyan.rgb * causticLine * (0.14 + shallowMask * 0.28);
+                // Stylized Voronoi caustics dancing in the shallows & mid-water (crisp cel-water ribbons)
+                float caustics = voronoi(wp * 0.58 + N.xz * 0.6, t * 1.15);
+                float causticLine = smoothstep(0.46, 0.68, caustics);
+                float shallowMask = 1.0 - smoothstep(0.0, 0.80, depth01);
+                baseCol += _ReflectCyan.rgb * causticLine * (0.18 + shallowMask * 0.34);
 
                 // Grazing Fresnel twilight sky reflection (Muse-Dash magenta + cyan aurora)
                 float fresnel = pow(1.0 - saturate(dot(N, viewDir)), 3.2);
@@ -208,19 +208,34 @@ Shader "StarFishing/StarryWater3D"
                 float totalFoam = saturate(crispEdge + rippleRing * 0.75);
                 col = lerp(col, _FoamColor.rgb, totalFoam * 0.92);
 
-                // Twinkling 4-point star reflections dancing on the water (always >= 0!)
-                float2 starUV = wp * 0.72 + N.xz * 0.35;
+                // Multi-layer twinkling 4-point star reflections & floating star-petals on the water
+                float2 starUV = wp * 0.82 + N.xz * 0.35 + float2(t * 0.03, -t * 0.02);
                 float2 grid = floor(starUV);
                 float2 f = frac(starUV) - 0.5;
                 float r = hash21(grid);
-                if (r > 0.84)
+                if (r > 0.80)
                 {
-                    float tw = 0.30 + 0.70 * (sin(t * (2.4 + r * 4.5) + r * 35.0) * 0.5 + 0.5);
+                    float tw = 0.35 + 0.65 * (sin(t * (2.4 + r * 4.5) + r * 35.0) * 0.5 + 0.5);
                     float crossStar = exp(-abs(f.x) * 26.0) * exp(-abs(f.y) * 7.5)
                                     + exp(-abs(f.y) * 26.0) * exp(-abs(f.x) * 7.5);
-                    float core = smoothstep(0.11, 0.01, length(f));
-                    float sp = saturate(core + crossStar * 0.65) * tw;
-                    col += _SparkleColor.rgb * sp * 1.15;
+                    float core = smoothstep(0.12, 0.01, length(f));
+                    float sp = saturate(core + crossStar * 0.72) * tw;
+                    col += _SparkleColor.rgb * sp * 1.25;
+                }
+
+                // Second layer: larger pastel-gold & mint floating star-blossoms
+                float2 starUV2 = wp * 0.38 - N.xz * 0.22 + float2(-t * 0.02, t * 0.025);
+                float2 grid2 = floor(starUV2);
+                float2 f2 = frac(starUV2) - 0.5;
+                float r2 = hash21(grid2 + 19.7);
+                if (r2 > 0.86)
+                {
+                    float tw2 = 0.45 + 0.55 * (sin(t * (1.8 + r2 * 3.2) + r2 * 21.0) * 0.5 + 0.5);
+                    float cross2 = exp(-abs(f2.x) * 18.0) * exp(-abs(f2.y) * 6.0)
+                                 + exp(-abs(f2.y) * 18.0) * exp(-abs(f2.x) * 6.0);
+                    float core2 = smoothstep(0.15, 0.02, length(f2));
+                    half3 petalTint = lerp(_SparkleColor.rgb, _ReflectCyan.rgb, step(0.93, r2) * 0.55);
+                    col += petalTint * saturate(core2 + cross2 * 0.8) * tw2 * 0.95;
                 }
 
                 // Alpha: slightly translucent at the very shoreline, rich & opaque deeper out

@@ -12,7 +12,7 @@ namespace StarFishing.Editor
     /// </summary>
     public static class VisualVerificationCapture
     {
-        private const string OutDir = "/Users/adam/.gemini/antigravity/brain/6dde44a5-d997-4f51-8a6d-6c994c9aabc1/screenshots";
+        private const string OutDir = "/Users/adam/.gemini/antigravity/brain/74cd04fb-e628-45e6-9798-7d26ecc5d668/screenshots";
 
         [MenuItem("Star Fishing/Capture Multi-Angle Visual Verification Screenshots")]
         public static void CaptureAllAngles()
@@ -50,8 +50,8 @@ namespace StarFishing.Editor
 
                 // 1. Main Animal Crossing 3/4 Gameplay View
                 CaptureAngle(cam, "01_gameplay_3quarter.png",
-                    new Vector3(-3.2f, 8.8f, -10.5f),
-                    new Vector3(-0.8f, 1.4f, 0.5f), 42f);
+                    new Vector3(-3.4f, 9.43f, -11.2f),
+                    new Vector3(-1.4f, 1.63f, 0.8f), 42f);
 
                 // 2. Pier Fishing Vista (looking out along the pier over the starry water & sunset sky)
                 CaptureAngle(cam, "02_pier_fishing_vista.png",
@@ -60,13 +60,13 @@ namespace StarFishing.Editor
 
                 // 3. Close-Up Portrait of Sculpted Chibi Star-Angler & Lantern Rod
                 CaptureAngle(cam, "03_chibi_closeup.png",
-                    new Vector3(1.65f, 2.35f, -1.75f),
-                    new Vector3(-1.1f, 1.65f, 0.0f), 36f);
+                    new Vector3(1.25f, 2.35f, -1.75f),
+                    new Vector3(-1.5f, 1.65f, 0.0f), 36f);
 
-                // 4. Lighthouse, Observatory, Blossom Trees & Plaza Vista
+                // 4. Lighthouse Bluff, Observatory, Blossom Trees & Plaza Vista
                 CaptureAngle(cam, "04_landmarks_village.png",
-                    new Vector3(2.8f, 5.2f, -7.8f),
-                    new Vector3(-6.2f, 2.4f, 0.8f), 44f);
+                    new Vector3(2.8f, 5.8f, -8.5f),
+                    new Vector3(-6.8f, 2.2f, 1.4f), 44f);
 
                 // 5. Starry Water Shoreline, Pier Pilings, Foam & Reflections
                 CaptureAngle(cam, "05_water_shoreline.png",

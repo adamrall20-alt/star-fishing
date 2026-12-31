@@ -2,12 +2,12 @@ Shader "StarFishing/StarlightTwilightSky"
 {
     Properties
     {
-        _ZenithColor ("Zenith Color (Deep Indigo)", Color) = (0.14, 0.16, 0.38, 1)
-        _MidSkyColor ("Mid Sky Color (Electric Violet)", Color) = (0.48, 0.28, 0.88, 1)
-        _HorizonColor ("Horizon Color (Muse Magenta)", Color) = (1.00, 0.38, 0.68, 1)
-        _PeachGlowColor ("Low Horizon Peach", Color) = (1.00, 0.78, 0.84, 1)
+        _ZenithColor ("Zenith Color (Royal Indigo)", Color) = (0.12, 0.16, 0.42, 1)
+        _MidSkyColor ("Mid Sky Color (Dreamy Violet)", Color) = (0.46, 0.30, 0.86, 1)
+        _HorizonColor ("Horizon Color (Warm Rose-Magenta)", Color) = (1.00, 0.44, 0.70, 1)
+        _PeachGlowColor ("Low Horizon Golden Peach", Color) = (1.00, 0.82, 0.78, 1)
         _MoonDir ("Moon Direction", Vector) = (0.65, 0.42, 0.35, 0)
-        _StarDensity ("Star Density", Range(0.5, 3.0)) = 1.65
+        _StarDensity ("Star Density", Range(0.5, 3.0)) = 1.85
     }
     SubShader
     {

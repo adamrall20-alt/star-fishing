@@ -21,7 +21,6 @@ namespace StarFishing.World
 
         private Vector3[] _cloudBasePos;
         private Vector3[] _fishBasePos;
-        private Vector3 _ringBaseScale = Vector3.one;
         private float _pierBaseIntensity = 5.5f;
         private float _lhBaseIntensity = 7.5f;
 
@@ -45,7 +44,11 @@ namespace StarFishing.World
                 }
             }
 
-            if (fishingLedgeRing != null) _ringBaseScale = fishingLedgeRing.localScale;
+            // Defensively hide legacy single-spot ring if still present in an un-rebuilt scene.
+            if (fishingLedgeRing != null)
+            {
+                fishingLedgeRing.gameObject.SetActive(false);
+            }
             if (pierLanternLight != null) _pierBaseIntensity = pierLanternLight.intensity;
             if (lighthouseLight != null) _lhBaseIntensity = lighthouseLight.intensity;
         }
@@ -58,14 +61,6 @@ namespace StarFishing.World
             if (lighthouseBeamPivot != null)
             {
                 lighthouseBeamPivot.Rotate(Vector3.up, 18f * Time.deltaTime, Space.Self);
-            }
-
-            // Gentle breathing pulse on the glowing fishing spot ring
-            if (fishingLedgeRing != null)
-            {
-                float pulse = 1f + Mathf.Sin(t * 2.6f) * 0.055f;
-                fishingLedgeRing.localScale = new Vector3(_ringBaseScale.x * pulse, _ringBaseScale.y, _ringBaseScale.z * pulse);
-                fishingLedgeRing.Rotate(Vector3.up, 14f * Time.deltaTime, Space.Self);
             }
 
             // Warm cozy lantern flickers
@@ -111,6 +106,8 @@ namespace StarFishing.World
                         f.rotation = Quaternion.Slerp(f.rotation, Quaternion.LookRotation(dir.normalized, Vector3.up), Time.deltaTime * 5f);
                     }
                     f.position = nextPos;
+                    float pulse = 1.0f + Mathf.Sin(t * 3.0f + i * 1.4f) * 0.08f;
+                    f.localScale = Vector3.one * pulse;
                 }
             }
         }

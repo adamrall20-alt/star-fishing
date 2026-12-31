@@ -202,12 +202,11 @@ Shader "StarFishing/CozyDioramaLit"
                 float crispRim = smoothstep(0.35, 0.75, fresnel) * saturate(ndotl * 0.5 + 0.65);
                 color += _RimColor.rgb * crispRim * (_RimStrength * 0.75);
 
-                // Soft-clamp lit surface before HDR emission so lanterns/windows still bloom vividly
+                // Soft-clamp lit surface strictly below Bloom threshold (1.05) so beanie & skin never wash out
                 half maxLit = max(color.r, max(color.g, color.b));
-                if (maxLit > 1.10)
+                if (maxLit > 0.96)
                 {
-                    half compressed = 1.10 + (maxLit - 1.10) / (1.0 + (maxLit - 1.10) * 3.0);
-                    color *= (compressed / maxLit);
+                    color *= (0.96 / maxLit);
                 }
 
                 // Emission (lanterns, glowing windows, star-buds — preserves full HDR intensity)
@@ -284,7 +283,7 @@ Shader "StarFishing/CozyDioramaLit"
                     float3 normalWS = TransformObjectToWorldNormal(IN.normalOS);
                     float3 normalCS = TransformWorldToHClipDir(normalWS);
                     float2 offsetDir = normalize(normalCS.xy + float2(1e-5, 1e-5));
-                    float distDamp = lerp(1.0, 0.55, saturate((posCS.w - 6.0) / 28.0));
+                    float distDamp = lerp(1.0, 0.78, saturate((posCS.w - 6.0) / 30.0));
                     float2 pixelOffset = offsetDir * (_OutlineWidth * distDamp) * (2.0 / _ScreenParams.xy) * posCS.w;
                     posCS.xy += pixelOffset;
                 }
@@ -303,7 +302,7 @@ Shader "StarFishing/CozyDioramaLit"
                 }
 
                 half3 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, IN.uv).rgb * _BaseColor.rgb;
-                half3 inkCol = lerp(_OutlineColor.rgb, _OutlineColor.rgb * albedo * 1.15, 0.35);
+                half3 inkCol = lerp(_OutlineColor.rgb, _OutlineColor.rgb * albedo, 0.20);
                 inkCol = MixFog(inkCol, IN.fogFactor);
                 return half4(inkCol, 1.0);
             }

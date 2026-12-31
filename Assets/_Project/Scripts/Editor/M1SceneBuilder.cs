@@ -312,18 +312,18 @@ namespace StarFishing.Editor
                 ["Mat_CloudPeach"]   = CreateCozyMaterial("Mat_CloudPeach",   CloudPeach,   texStucco,  null,        0.2f,  0.08f, RimWarmGold, 0.55f, CloudPeach * 0.32f, outlineWidth: 0f),
 
                 // Chibi Star-Angler tactile knit, smooth skin & supple leather materials
-                ["Mat_ChibiSkin"]    = CreateCozyMaterial("Mat_ChibiSkin",    SkinPeach,    null,       null,        0.0f,  0.16f, RimWarmGold, 0.28f, outlineWidth: 1.55f),
-                ["Mat_ChibiHair"]    = CreateCozyMaterial("Mat_ChibiHair",    new Color(0.34f, 0.20f, 0.14f, 1f), null, null, 0.0f, 0.28f, RimWarmGold, 0.32f, outlineWidth: 1.55f),
+                ["Mat_ChibiSkin"]    = CreateCozyMaterial("Mat_ChibiSkin",    SkinPeach,    null,       null,        0.0f,  0.16f, RimWarmGold, 0.28f, outlineWidth: 2.2f),
+                ["Mat_ChibiHair"]    = CreateCozyMaterial("Mat_ChibiHair",    new Color(0.34f, 0.20f, 0.14f, 1f), null, null, 0.0f, 0.28f, RimWarmGold, 0.32f, outlineWidth: 2.2f),
                 ["Mat_ChibiCheek"]   = CreateCozyMaterial("Mat_ChibiCheek",   RosyCheek,    null,       null,        0.0f,  0.15f, RimWarmGold, 0.20f, outlineWidth: 0f),
                 ["Mat_ChibiSclera"]  = CreateCozyMaterial("Mat_ChibiSclera",  new Color(0.98f, 0.96f, 0.94f, 1f), null, null, 0.0f, 0.20f, Color.white, 0.10f, outlineWidth: 0f),
                 ["Mat_ChibiEye"]     = CreateCozyMaterial("Mat_ChibiEye",     Color.white,  LoadTex("tex_chibi_eye_albedo.png"), null, 0.0f, 0.65f, Color.white, 0.15f, outlineWidth: 0f),
                 ["Mat_ChibiMouth"]   = CreateCozyMaterial("Mat_ChibiMouth",   new Color(0.85f, 0.41f, 0.39f, 1f), null, null, 0.0f, 0.18f, RimWarmGold, 0.15f, outlineWidth: 0f),
-                ["Mat_ScarfPlaid"]   = CreateCozyMaterial("Mat_ScarfPlaid",   Color.white,  LoadTex("tex_scarf_plaid_albedo.png"), LoadTex("tex_scarf_plaid_normal.png"), 0.70f, 0.14f, RimWarmGold, 0.32f, outlineWidth: 1.55f),
-                ["Mat_KnitCream"]    = CreateCozyMaterial("Mat_KnitCream",    KnitCream,    texKnit,    normKnit,    0.85f, 0.12f, RimWarmGold, 0.32f, outlineWidth: 1.55f),
-                ["Mat_ChibiCoat"]    = CreateCozyMaterial("Mat_ChibiCoat",    CoatCaramel,  texKnit,    normKnit,    0.65f, 0.15f, RimWarmGold, 0.36f, outlineWidth: 1.55f),
-                ["Mat_ChibiDenim"]   = CreateCozyMaterial("Mat_ChibiDenim",   DenimBlue,    texKnit,    normKnit,    0.50f, 0.16f, RimLavender, 0.32f, outlineWidth: 1.55f),
-                ["Mat_LeatherBoot"]  = CreateCozyMaterial("Mat_LeatherBoot",  LeatherBoot,  texLeather, normLeather, 0.65f, 0.28f, RimWarmGold, 0.34f, outlineWidth: 1.55f),
-                ["Mat_LeatherSatchel"]=CreateCozyMaterial("Mat_LeatherSatchel",LeatherSatchel,texLeather,normLeather,0.65f, 0.26f, RimWarmGold, 0.34f, outlineWidth: 1.55f),
+                ["Mat_ScarfPlaid"]   = CreateCozyMaterial("Mat_ScarfPlaid",   Color.white,  LoadTex("tex_scarf_plaid_albedo.png"), LoadTex("tex_scarf_plaid_normal.png"), 0.70f, 0.14f, RimWarmGold, 0.32f, outlineWidth: 2.2f),
+                ["Mat_KnitCream"]    = CreateCozyMaterial("Mat_KnitCream",    KnitCream,    texKnit,    normKnit,    0.85f, 0.12f, RimWarmGold, 0.32f, outlineWidth: 2.2f),
+                ["Mat_ChibiCoat"]    = CreateCozyMaterial("Mat_ChibiCoat",    CoatCaramel,  texKnit,    normKnit,    0.65f, 0.15f, RimWarmGold, 0.36f, outlineWidth: 2.2f),
+                ["Mat_ChibiDenim"]   = CreateCozyMaterial("Mat_ChibiDenim",   DenimBlue,    texKnit,    normKnit,    0.50f, 0.16f, RimLavender, 0.32f, outlineWidth: 2.2f),
+                ["Mat_LeatherBoot"]  = CreateCozyMaterial("Mat_LeatherBoot",  LeatherBoot,  texLeather, normLeather, 0.65f, 0.28f, RimWarmGold, 0.34f, outlineWidth: 2.2f),
+                ["Mat_LeatherSatchel"]=CreateCozyMaterial("Mat_LeatherSatchel",LeatherSatchel,texLeather,normLeather,0.65f, 0.26f, RimWarmGold, 0.34f, outlineWidth: 2.2f),
                 ["Mat_EyeShine"]     = CreateCozyMaterial("Mat_EyeShine",     Color.white,  null,       null,        0.0f,  0.80f, Color.white, 0.25f, Color.white * 0.55f, outlineWidth: 0f),
             };
             return map;
@@ -955,7 +955,7 @@ namespace StarFishing.Editor
             Light rodLight = rodLightGo.AddComponent<Light>();
             rodLight.type = LightType.Point;
             rodLight.color = WarmAmber;
-            rodLight.intensity = 3.6f;
+            rodLight.intensity = 1.8f;
             rodLight.range = 8.5f;
 
             GameObject rodTip = new GameObject("RodTip");

@@ -809,8 +809,8 @@ def build_star_angler():
             yaw = side_sign * math.radians(30.0)
             cheek = make_uv_sphere(
                 f"{prefix}_Cheek_{s_name}", radius=1.0,
-                loc=(cx, cy + 0.004, cz),
-                scale=(0.056, 0.010, 0.032),
+                loc=(cx, cy - 0.002, cz),
+                scale=(0.058, 0.012, 0.034),
                 rot=(math.radians(8.0), 0.0, yaw),
                 segments=18, rings=12, mat_name="Mat_ChibiCheek",
             )
@@ -822,8 +822,8 @@ def build_star_angler():
                 u = (k / 4.0) * 2.0 - 1.0
                 bx = side_sign * 0.120 + u * 0.044
                 bz = 1.278 + brow_z_off - 0.010 * (u * u)
-                by = head_surface_y_front(bx, bz, head_center, h_rx, h_ry, h_rz, h_bulge) - 0.004
-                brow_pts.append((bx, by, bz, 0.0075 * (1.0 - 0.25 * u * u)))
+                by = head_surface_y_front(bx, bz, head_center, h_rx, h_ry, h_rz, h_bulge) - 0.009
+                brow_pts.append((bx, by, bz, 0.0085 * (1.0 - 0.25 * u * u)))
             parts.append(make_tube_curve(f"{prefix}_Brow_{s_name}", brow_pts, bevel_resolution=4, resolution_u=8, mat_name="Mat_ChibiHair"))
         return parts
 
@@ -833,11 +833,11 @@ def build_star_angler():
             u = (k / 6.0) * 2.0 - 1.0
             mx = u * width
             mz = z_base + curve * (u * u)
-            my = head_surface_y_front(mx, mz, head_center, h_rx, h_ry, h_rz, h_bulge) - 0.003
-            pts.append((mx, my, mz, 0.0068 * (1.0 - 0.25 * (u * u))))
+            my = head_surface_y_front(mx, mz, head_center, h_rx, h_ry, h_rz, h_bulge) - 0.009
+            pts.append((mx, my, mz, 0.0085 * (1.0 - 0.25 * (u * u))))
         return make_tube_curve(name, pts, bevel_resolution=5, resolution_u=12, mat_name="Mat_ChibiHair")
 
-    # Expression 1: Face_Default (Sclera + Chestnut-Amber Iris + Lash Arch + Shines + Smile)
+    # Bake default facial features directly into HeadPivot (zero nested FBX child rotation!)
     face_default_parts = build_common_face_base("Def", 0.0)
     for side_sign, s_name in ((-1.0, "R"), (1.0, "L")):
         ex = side_sign * 0.122
@@ -847,15 +847,15 @@ def build_star_angler():
 
         sclera = make_uv_sphere(
             f"Def_Sclera_{s_name}", radius=1.0,
-            loc=(ex, ey + 0.006, ez),
-            scale=(0.056, 0.014, 0.068),
+            loc=(ex, ey - 0.002, ez),
+            scale=(0.058, 0.015, 0.070),
             rot=(math.radians(-4.0), 0.0, yaw),
             segments=22, rings=14, mat_name="Mat_ChibiSclera",
         )
         iris = make_uv_sphere(
             f"Def_Iris_{s_name}", radius=1.0,
-            loc=(ex, ey + 0.002, ez),
-            scale=(0.045, 0.015, 0.059),
+            loc=(ex, ey - 0.006, ez),
+            scale=(0.046, 0.016, 0.060),
             rot=(math.radians(-4.0), 0.0, yaw),
             segments=22, rings=14, mat_name="Mat_ChibiEye",
         )
@@ -865,8 +865,8 @@ def build_star_angler():
             u = (k / 5.0) * 2.0 - 1.0
             lx = ex + u * 0.052
             lz = ez + 0.060 - 0.022 * (u * u)
-            ly = head_surface_y_front(lx, lz, head_center, h_rx, h_ry, h_rz, h_bulge) - 0.006
-            lash_pts.append((lx, ly, lz, 0.0085 * (1.0 - 0.2 * u * u)))
+            ly = head_surface_y_front(lx, lz, head_center, h_rx, h_ry, h_rz, h_bulge) - 0.012
+            lash_pts.append((lx, ly, lz, 0.010 * (1.0 - 0.2 * u * u)))
         lash = make_tube_curve(f"Def_Lash_{s_name}", lash_pts, bevel_resolution=4, resolution_u=8, mat_name="Mat_ChibiHair")
 
         sx = ex - side_sign * 0.015
@@ -874,7 +874,7 @@ def build_star_angler():
         sy = head_surface_y_front(sx, sz, head_center, h_rx, h_ry, h_rz, h_bulge)
         shine1 = make_uv_sphere(
             f"Def_Shine1_{s_name}", radius=0.015,
-            loc=(sx, sy - 0.010, sz),
+            loc=(sx, sy - 0.015, sz),
             scale=(1.0, 0.30, 1.12),
             rot=(0.0, 0.0, yaw),
             segments=14, rings=10, mat_name="Mat_EyeShine",
@@ -884,84 +884,14 @@ def build_star_angler():
         sy2 = head_surface_y_front(sx2, sz2, head_center, h_rx, h_ry, h_rz, h_bulge)
         shine2 = make_uv_sphere(
             f"Def_Shine2_{s_name}", radius=0.0075,
-            loc=(sx2, sy2 - 0.009, sz2),
+            loc=(sx2, sy2 - 0.014, sz2),
             scale=(1.0, 0.30, 1.0),
             rot=(0.0, 0.0, yaw),
             segments=10, rings=8, mat_name="Mat_EyeShine",
         )
         face_default_parts.extend([sclera, iris, lash, shine1, shine2])
     face_default_parts.append(build_smile_tube("Def_Smile"))
-    face_default_obj = join_objects(face_default_parts, "Face_Default", parent=None, pivot_world=head_pivot_pos)
-
-    # Expression 2: Face_Blink (Soft closed-eye arches)
-    face_blink_parts = build_common_face_base("Blink", -0.008)
-    for side_sign, s_name in ((-1.0, "R"), (1.0, "L")):
-        ex = side_sign * 0.122
-        ez = 1.186
-        pts = []
-        for k in range(6):
-            u = (k / 5.0) * 2.0 - 1.0
-            lx = ex + u * 0.048
-            lz = ez + 0.008 * (u * u)
-            ly = head_surface_y_front(lx, lz, head_center, h_rx, h_ry, h_rz, h_bulge) - 0.005
-            pts.append((lx, ly, lz, 0.0085))
-        face_blink_parts.append(make_tube_curve(f"Blink_Eye_{s_name}", pts, bevel_resolution=4, resolution_u=8, mat_name="Mat_ChibiHair"))
-    face_blink_parts.append(build_smile_tube("Blink_Smile"))
-    face_blink_obj = join_objects(face_blink_parts, "Face_Blink", parent=None, pivot_world=head_pivot_pos)
-
-    # Expression 3: Face_Happy (Joyful ^ ^ laughing eyes + open happy mouth)
-    face_happy_parts = build_common_face_base("Happy", 0.012)
-    for side_sign, s_name in ((-1.0, "R"), (1.0, "L")):
-        ex = side_sign * 0.122
-        ez = 1.192
-        pts = []
-        for k in range(6):
-            u = (k / 5.0) * 2.0 - 1.0
-            lx = ex + u * 0.048
-            lz = ez + 0.024 - 0.026 * (u * u)
-            ly = head_surface_y_front(lx, lz, head_center, h_rx, h_ry, h_rz, h_bulge) - 0.005
-            pts.append((lx, ly, lz, 0.009))
-        face_happy_parts.append(make_tube_curve(f"Happy_Eye_{s_name}", pts, bevel_resolution=4, resolution_u=8, mat_name="Mat_ChibiHair"))
-    mz = 1.080
-    my = head_surface_y_front(0.0, mz, head_center, h_rx, h_ry, h_rz, h_bulge)
-    face_happy_parts.append(make_uv_sphere(
-        "Happy_Mouth", radius=1.0, loc=(0.0, my - 0.004, mz),
-        scale=(0.046, 0.012, 0.032), segments=16, rings=10, mat_name="Mat_ChibiMouth",
-    ))
-    face_happy_obj = join_objects(face_happy_parts, "Face_Happy", parent=None, pivot_world=head_pivot_pos)
-
-    # Expression 4: Face_Surprised (Wide sparkling eyes + raised brows + 'O' mouth)
-    face_surp_parts = build_common_face_base("Surp", 0.020)
-    for side_sign, s_name in ((-1.0, "R"), (1.0, "L")):
-        ex = side_sign * 0.122
-        ez = 1.194
-        ey = head_surface_y_front(ex, ez, head_center, h_rx, h_ry, h_rz, h_bulge)
-        yaw = side_sign * math.radians(20.0)
-        face_surp_parts.append(make_uv_sphere(
-            f"Surp_Sclera_{s_name}", radius=1.0, loc=(ex, ey + 0.005, ez),
-            scale=(0.058, 0.014, 0.072), rot=(math.radians(-4.0), 0.0, yaw),
-            segments=20, rings=12, mat_name="Mat_ChibiSclera",
-        ))
-        face_surp_parts.append(make_uv_sphere(
-            f"Surp_Iris_{s_name}", radius=1.0, loc=(ex, ey + 0.001, ez),
-            scale=(0.040, 0.015, 0.050), rot=(math.radians(-4.0), 0.0, yaw),
-            segments=20, rings=12, mat_name="Mat_ChibiEye",
-        ))
-        sx = ex - side_sign * 0.014
-        sz = ez + 0.018
-        sy = head_surface_y_front(sx, sz, head_center, h_rx, h_ry, h_rz, h_bulge)
-        face_surp_parts.append(make_uv_sphere(
-            f"Surp_Shine_{s_name}", radius=0.014, loc=(sx, sy - 0.010, sz),
-            scale=(1.0, 0.30, 1.1), rot=(0.0, 0.0, yaw),
-            segments=12, rings=8, mat_name="Mat_EyeShine",
-        ))
-    mz_s = 1.076
-    my_s = head_surface_y_front(0.0, mz_s, head_center, h_rx, h_ry, h_rz, h_bulge)
-    face_surp_parts.append(make_uv_sphere(
-        "Surp_Mouth", radius=1.0, loc=(0.0, my_s - 0.004, mz_s),
-        scale=(0.026, 0.012, 0.032), segments=16, rings=10, mat_name="Mat_ChibiMouth",
-    ))
-    face_surp_obj = join_objects(face_surp_parts, "Face_Surprised", parent=None, pivot_world=head_pivot_pos)
+    head_parts.extend(face_default_parts)
 
     # 4) Hair Cap (back + upper forehead band tucked under beanie, cleanly scooped behind ears!)
     bm_hair = bmesh.new()
@@ -1099,13 +1029,7 @@ def build_star_angler():
     pompom = make_fluffy_pompom("BeaniePomPom", center=pom_center, radius=0.105, mat_name="Mat_KnitCream")
     head_parts.append(pompom)
 
-    head_pivot_obj = join_objects(head_parts, "HeadPivot", parent=root, pivot_world=head_pivot_pos)
-    for face_obj in (face_default_obj, face_blink_obj, face_happy_obj, face_surp_obj):
-        if face_obj is not None:
-            face_obj.parent = head_pivot_obj
-            face_obj.matrix_parent_inverse = Matrix.Identity(4)
-            face_obj.location = Vector((0.0, 0.0, 0.0))
-            face_obj.rotation_euler = Euler((0.0, 0.0, 0.0), "XYZ")
+    join_objects(head_parts, "HeadPivot", parent=root, pivot_world=head_pivot_pos)
 
     # Export Char_StarAngler.fbx
     out_path = os.path.join(PROJECT_ROOT, "Assets", "_Project", "Art", "Models", "Char_StarAngler.fbx")

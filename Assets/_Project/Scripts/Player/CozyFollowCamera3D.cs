@@ -5,7 +5,7 @@ namespace StarFishing.Player
 {
     /// <summary>
     /// Classic Animal Crossing tilted 3/4 overhead camera (~38 deg pitch) that smoothly follows
-    /// the player and gently pans toward the starry water when fishing.
+    /// the player and gently pans/looks toward the active water cast direction when fishing.
     /// </summary>
     public class CozyFollowCamera3D : MonoBehaviour
     {
@@ -13,12 +13,15 @@ namespace StarFishing.Player
         [SerializeField] private FishingStateMachine fishingStateMachine;
 
         [Header("Explore Framing")]
-        [SerializeField] private Vector3 exploreOffset = new Vector3(-2.0f, 8.2f, -10.5f);
-        [SerializeField] private Vector3 exploreLookOffset = new Vector3(0.4f, 1.0f, 0.5f);
+        [SerializeField] private Vector3 exploreOffset = new Vector3(-1.8f, 8.8f, -11.2f);
+        [SerializeField] private Vector3 exploreLookOffset = new Vector3(0.2f, 1.0f, 0.8f);
 
         [Header("Fishing Framing")]
-        [SerializeField] private Vector3 fishingOffset = new Vector3(-1.2f, 7.0f, -11.2f);
-        [SerializeField] private Vector3 fishingLookOffset = new Vector3(3.4f, 0.8f, 0.4f);
+        [SerializeField] private float fishingLookAheadDistance = 3.4f;
+        [SerializeField] private float fishingCameraShift = 1.4f;
+        [SerializeField] private float fishingHeightDelta = -0.9f;
+        [SerializeField] private float fishingBackPullZ = -0.7f;
+        [SerializeField] private float fishingLookHeight = 0.8f;
 
         [SerializeField] private float followSmoothness = 5.5f;
 
@@ -27,8 +30,25 @@ namespace StarFishing.Player
             if (target == null) return;
 
             bool isFishing = fishingStateMachine != null && fishingStateMachine.CurrentState != FishingState.Idle;
-            Vector3 desiredOffset = isFishing ? fishingOffset : exploreOffset;
-            Vector3 desiredLookOffset = isFishing ? fishingLookOffset : exploreLookOffset;
+            Vector3 desiredOffset = exploreOffset;
+            Vector3 desiredLookOffset = exploreLookOffset;
+
+            if (isFishing)
+            {
+                Vector3 castDir = fishingStateMachine.ActiveCastDirection;
+                castDir.y = 0f;
+                castDir = castDir.sqrMagnitude > 0.0001f ? castDir.normalized : Vector3.right;
+
+                desiredOffset = exploreOffset + new Vector3(
+                    castDir.x * fishingCameraShift,
+                    fishingHeightDelta,
+                    castDir.z * fishingCameraShift + fishingBackPullZ);
+
+                desiredLookOffset = new Vector3(
+                    castDir.x * fishingLookAheadDistance,
+                    fishingLookHeight,
+                    castDir.z * fishingLookAheadDistance);
+            }
 
             Vector3 desiredPos = target.position + desiredOffset;
             transform.position = Vector3.Lerp(transform.position, desiredPos, followSmoothness * Time.deltaTime);

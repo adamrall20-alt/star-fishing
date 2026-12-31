@@ -1,6 +1,6 @@
 # Star Fishing! — Project Status
 
-**Current Phase:** M2 Complete (Data-Driven Content, Economy & Save System) — Ready for M3 (Walkable Town Hub & Rigged Player Model)  
+**Current Phase:** M3 Complete (Walkable Town Hub & Interaction System) — Ready for M4 (Soft Cloudy UI, Menus, Pause Screen & HUD)  
 **Engine:** Unity 6 (`6000.7.1f1`) — **3D URP** (Walkable 3D Chibi Diorama + 2D Cloudy UI & Catch Illustrations)  
 **Target:** Beta v0.1 (WebGL + macOS/Windows)
 
@@ -22,10 +22,15 @@
   - **Generated Beta Content (`Assets/_Project/ScriptableObjects/`):** All **24 `SO_Catch_*`** assets (6 per location), **4 `SO_Rod_*`**, **4 `SO_Bait_*`**, **4 `SO_Weather_*`**, **4 `SO_Location_*`**, **6 `SO_Quest_*`**, and `SO_ContentDatabase.asset` via `M2ContentGenerator`, plus 7 placeholder rarity/gear star icons in `Assets/_Project/Art/Icons/`.
   - **Economy & Collection (`Assets/_Project/Scripts/Progression/`):** `InventoryManager` (Starbit wallet, stackable baits with auto-unequip, catch capacity, favorite protection, single/bulk sell, rod unlock/purchase/equip, Star-Jar display slots) and `StarAtlasManager` (species discovery, heaviest weight records, mutation tracking, completion %).
   - **Persistent Save System (`Assets/_Project/Scripts/Core/`):** `SaveData`, `SaveStorage` (`FileSaveStorage` atomic writes, `PlayerPrefsSaveStorage` for WebGL, `InMemorySaveStorage` for tests), and `SaveSystem` (JSON serialize/deserialize, missing/corrupt save recovery, auto-save binding).
+- [x] **M3 Complete (Walkable Town Hub — Starlight Pier & Interaction System):**
+  - **5 New Sculpted 3D Town Hub Props (`Tools/Blender/build_m3_town_props.py`):** `Prop_MomosShop.fbx`, `Prop_QuestBoard.fbx`, `Prop_StarJarCase.fbx`, `Prop_Signpost.fbx`, and `Prop_BrassPlaque.fbx` placed in `World_Beta.unity` with colliders, warm point lights, 2 glowing fishing ledge markers, and world-space 3D sign labels.
+  - **Interaction System (`StarFishing.World`, `StarFishing.Player`, `StarFishing.UI`):** `InteractionTargetSelector` (pure C# proximity + facing-bias selector), `WorldInteractable` (exact `ROADMAP.md` sign/plaque/NPC text), `PlayerInteractionController` (`[E]` inspect + input lock), `InteractionPromptUI` (floating `[E]` / `[Space / Click]` prompt pill + cozy Sign Inspection Card), and `StarAnglerAnimator.PlayInteractEmote()`.
+  - **Surface-Aware Footsteps:** `PlayerFootstepAudio` with 3 synthesized placeholder `.wav` clips (`sfx_footstep_grass.wav`, `sfx_footstep_stone.wav`, `sfx_footstep_wood.wav`) triggered by `PlayerController3D`.
+  - **46 / 46 Unity EditMode unit tests passing** (including `InteractionSystemTests`).
 
 ## Next Up
 
-- **M3 — Walkable Town Hub (Starlight Pier) & Rigged Player Model:** Expand Starlight Pier with all landmarks, NPCs/signs/plaques, rigged Star-Angler animations, and interaction prompts.
+- **M4 — Soft Cloudy UI, Menus, Pause Screen & HUD:** Title screen (`MainMenu.unity`), full HUD, Pocket/Inventory panel, Star Atlas panel, Pause screen, Settings, and cloud-wipe transitions.
 
 ## Known Issues / Notes
 

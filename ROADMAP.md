@@ -104,12 +104,12 @@ These details apply across the entire Beta and are built incrementally in the mi
 **Goal:** Make the game feel alive and explorable like Stardew Valley + Animal Crossing.
 
 ### Tasks
-- [ ] Build **Starlight Pier** walkable map (town square, Pip's Observatory, Momo's Lantern Shop, Quest Board, Lighthouse, wooden pier, 2 fishing ledges, signposts)
-- [ ] Implement `PlayerController` (smooth 2D movement, footsteps trigger, facing flip, collision with water/cliffs/buildings)
-- [ ] Rig **Player Star-Angler** layered 2D model in Unity 2D Animation (`Idle`, `Walk`, `CastWindup`, `CastRelease`, `Reeling`, `CatchVictory`)
-- [ ] Build `InteractionSystem` (proximity detection + floating soft cream `[E] ...` / `[Space] ...` world prompts)
-- [ ] Place all **Starlight Pier building signs & readable plaques** (exact text from Global Reference above)
-- [ ] Implement smooth camera follow + gentle pan toward sky/water when entering Fishing mode
+- [x] Build **Starlight Pier** walkable map (town square, Pip's Observatory, Momo's Lantern Shop, Quest Board, Lighthouse, wooden pier, 2 fishing ledges, signposts)
+- [x] Implement `PlayerController` (smooth 2D/3D movement, footsteps trigger, facing flip, collision with water/cliffs/buildings)
+- [x] Rig **Player Star-Angler** layered model (`Idle`, `Walk`, `CastWindup`, `CastRelease`, `Reeling`, `CatchVictory`, `InteractEmote`)
+- [x] Build `InteractionSystem` (proximity detection + floating soft cream `[E] ...` / `[Space] ...` world prompts)
+- [x] Place all **Starlight Pier building signs & readable plaques** (exact text from Global Reference above)
+- [x] Implement smooth camera follow + gentle pan toward sky/water when entering Fishing mode
 
 ### Assets Needed for M3
 - **Character Model (Rigged 2D Layered PSB/PNG):**

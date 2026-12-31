@@ -13,7 +13,7 @@ namespace StarFishing.UI
         [Header("Core Reference")]
         [SerializeField] private FishingStateMachine stateMachine;
 
-        [Header("Idle Prompt")]
+        [Header("Legacy Idle Prompt (Hidden)")]
         [SerializeField] private GameObject idlePromptRoot;
         [SerializeField] private Text idlePromptText;
 
@@ -50,12 +50,16 @@ namespace StarFishing.UI
         private static readonly Color ProgressCyan = new Color(0.30f, 0.90f, 1.00f, 1.0f);
         private static readonly Color TelegraphMagenta = new Color(1.00f, 0.36f, 0.66f, 1.0f);
 
+        private void Awake()
+        {
+            HideLegacyIdlePrompt();
+        }
+
         private void OnEnable()
         {
             if (stateMachine != null)
             {
                 stateMachine.OnStateChanged += HandleStateChanged;
-                stateMachine.OnCanFishChanged += HandleCanFishChanged;
                 stateMachine.OnCastReleased += HandleCastReleased;
                 stateMachine.OnCatchEscaped += HandleCatchEscaped;
             }
@@ -66,7 +70,6 @@ namespace StarFishing.UI
             if (stateMachine != null)
             {
                 stateMachine.OnStateChanged -= HandleStateChanged;
-                stateMachine.OnCanFishChanged -= HandleCanFishChanged;
                 stateMachine.OnCastReleased -= HandleCastReleased;
                 stateMachine.OnCatchEscaped -= HandleCatchEscaped;
             }
@@ -74,15 +77,37 @@ namespace StarFishing.UI
 
         private void Start()
         {
+            HideLegacyIdlePrompt();
             ConfigurePerfectZoneVisual();
             if (stateMachine != null)
             {
                 HandleStateChanged(stateMachine.CurrentState);
-                HandleCanFishChanged(stateMachine.CanFish);
             }
             if (toastRoot != null)
             {
                 toastRoot.SetActive(false);
+            }
+        }
+
+        private void HideLegacyIdlePrompt()
+        {
+            if (idlePromptRoot != null)
+            {
+                idlePromptRoot.SetActive(false);
+                return;
+            }
+
+            Transform searchRoot = transform;
+            Canvas parentCanvas = GetComponentInParent<Canvas>();
+            if (parentCanvas != null)
+            {
+                searchRoot = parentCanvas.transform;
+            }
+
+            Transform legacyPill = searchRoot.Find("IdlePromptPill");
+            if (legacyPill != null)
+            {
+                legacyPill.gameObject.SetActive(false);
             }
         }
 
@@ -112,20 +137,10 @@ namespace StarFishing.UI
 
         private void HandleStateChanged(FishingState state)
         {
-            if (idlePromptRoot != null) idlePromptRoot.SetActive(state == FishingState.Idle);
+            if (idlePromptRoot != null) idlePromptRoot.SetActive(false);
             if (chargeBarRoot != null) chargeBarRoot.SetActive(state == FishingState.ChargingCast);
             if (biteAlertRoot != null) biteAlertRoot.SetActive(state == FishingState.BiteAlert);
             if (reelBarRoot != null) reelBarRoot.SetActive(state == FishingState.Reeling);
-        }
-
-        private void HandleCanFishChanged(bool canFish)
-        {
-            if (idlePromptText != null)
-            {
-                idlePromptText.text = canFish
-                    ? "★ Hold [Space / Click] to Cast Starline!"
-                    : "WASD to Walk Around  •  Go to the Glowing Pier Tip to Fish!";
-            }
         }
 
         private void HandleCastReleased(bool wasPerfect)

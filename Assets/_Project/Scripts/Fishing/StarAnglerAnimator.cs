@@ -46,6 +46,7 @@ namespace StarFishing.Fishing
         private bool _reelAligned;
         private float _blinkCooldown = 3.5f;
         private float _blinkRemaining;
+        private float _interactEmoteTimer;
 
         private void Start()
         {
@@ -94,11 +95,20 @@ namespace StarFishing.Fishing
         public void SetReelAligned(bool aligned) => _reelAligned = aligned;
         public void SetWalkSpeed(float speed01) => _walkSpeed01 = Mathf.Clamp01(speed01);
 
+        public void PlayInteractEmote()
+        {
+            _interactEmoteTimer = 0.55f;
+        }
+
         private void Update()
         {
             float t = Time.time;
             float dt = Time.deltaTime;
             _stateTimer += dt;
+            if (_interactEmoteTimer > 0f)
+            {
+                _interactEmoteTimer = Mathf.Max(0f, _interactEmoteTimer - dt);
+            }
 
             UpdateFacialExpression(dt);
 
@@ -146,6 +156,10 @@ namespace StarFishing.Fishing
                 leftArmPitch = -115f + Mathf.Sin(t * 8f) * 8f;
                 rightArmPitch = -55f;
             }
+            else if (_state == FishingState.Idle && _interactEmoteTimer > 0f)
+            {
+                leftArmPitch = -78f + Mathf.Sin(t * 14f) * 16f;
+            }
 
             if (leftArmTransform != null)
             {
@@ -170,6 +184,7 @@ namespace StarFishing.Fishing
                 if (_state == FishingState.BiteAlert) headPitch = -10f;
                 else if (_state == FishingState.CatchResult) headPitch = -14f + Mathf.Sin(t * 6f) * 3f;
                 else if (_state == FishingState.WaitingForBite) headPitch = 6f + Mathf.Sin(t * 1.2f) * 2.5f;
+                else if (_state == FishingState.Idle && _interactEmoteTimer > 0f) headTiltZ += 9f;
 
                 Quaternion targetHead = _baseHeadRot * Quaternion.Euler(headPitch, 0f, headTiltZ);
                 headTransform.localRotation = Quaternion.Slerp(headTransform.localRotation, targetHead, dt * 8f);
@@ -276,7 +291,7 @@ namespace StarFishing.Fishing
                 return;
 
             GameObject activeFace = faceDefault;
-            if (_state == FishingState.CatchResult && faceHappy != null)
+            if ((_state == FishingState.CatchResult || (_state == FishingState.Idle && _interactEmoteTimer > 0f)) && faceHappy != null)
             {
                 activeFace = faceHappy;
             }

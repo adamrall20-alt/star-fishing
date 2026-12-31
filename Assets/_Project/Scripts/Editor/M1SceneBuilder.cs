@@ -55,6 +55,7 @@ namespace StarFishing.Editor
         private const string ModelDir = "Assets/_Project/Art/Models";
 
         [MenuItem("Star Fishing/Build M0 & M1 3D World_Beta Scene")]
+        [MenuItem("Star Fishing/Build M3 Starlight Pier Hub Scene")]
         public static void BuildAll()
         {
             EnsureFolder(MatDir);
@@ -505,7 +506,7 @@ namespace StarFishing.Editor
             GameObject esGo = new GameObject("EventSystem");
             esGo.AddComponent<EventSystem>();
             esGo.AddComponent<InputSystemUIInputModule>();
-            BuildM1Canvas(fsm);
+            BuildM1Canvas(fsm, playerRig.interactionController, cam);
 
             EditorSceneManager.SaveScene(scene, "Assets/_Project/Scenes/World_Beta.unity");
         }
@@ -647,7 +648,165 @@ namespace StarFishing.Editor
                 obsLight.color = WarmAmber;
                 obsLight.intensity = 3.5f;
                 obsLight.range = 8.0f;
+
+                AddWorldInteractable(
+                    obs,
+                    "pips_observatory",
+                    InteractableKind.BuildingNpc,
+                    "E",
+                    "Talk to Pip",
+                    "PIP'S OBSERVATORY",
+                    "STAR ATLAS & APPRAISAL",
+                    "\"Hoo-hoo! Welcome to Pip's Observatory!\"\nBring your Star-Catches here to record new species in the Star Atlas and trade them for Starbits.",
+                    3.2f,
+                    new Vector3(0f, 2.8f, 1.4f));
+                CreateWorldSignLabel(obs.transform, "PIP'S OBSERVATORY", new Vector3(0f, 2.25f, 1.95f), 0.11f, CloudCream);
             }
+
+            // 4b. Momo's Lantern Shop (North Plaza)
+            GameObject momoShop = InstantiateModel("Prop_MomosShop.fbx", "MomosLanternShop", parent, new Vector3(-3.1f, 0.56f, 3.65f), new Vector3(0f, 165f, 0f), Vector3.one);
+            ApplyMaterialMap(momoShop, mats);
+            if (momoShop != null)
+            {
+                BoxCollider bc = momoShop.AddComponent<BoxCollider>();
+                bc.center = new Vector3(0f, 1.5f, 0f);
+                bc.size = new Vector3(2.8f, 3.0f, 2.4f);
+
+                GameObject shopLightGo = new GameObject("ShopEaveLight");
+                shopLightGo.transform.SetParent(momoShop.transform, false);
+                shopLightGo.transform.localPosition = new Vector3(0f, 1.9f, 1.45f);
+                Light shopLight = shopLightGo.AddComponent<Light>();
+                shopLight.type = LightType.Point;
+                shopLight.color = WarmAmber;
+                shopLight.intensity = 4.0f;
+                shopLight.range = 8.5f;
+
+                AddWorldInteractable(
+                    momoShop,
+                    "momos_lantern_shop",
+                    InteractableKind.BuildingNpc,
+                    "E",
+                    "Talk to Momo",
+                    "MOMO'S LANTERN SHOP",
+                    "RODS • BAITS • LANTERNS",
+                    "\"Heya, Star-Angler!\" Momo's cozy workshop crafts glowing Lantern Rods and Star-Baits for every twilight tide.",
+                    3.1f,
+                    new Vector3(0f, 2.6f, 1.3f));
+                CreateWorldSignLabel(momoShop.transform, "MOMO'S LANTERN SHOP", new Vector3(0f, 2.04f, 1.24f), 0.085f, InkBrown);
+            }
+
+            // 4c. Pier Quest Board
+            GameObject questBoard = InstantiateModel("Prop_QuestBoard.fbx", "PierQuestBoard", parent, new Vector3(0.45f, 0.58f, 1.95f), new Vector3(0f, 205f, 0f), Vector3.one);
+            ApplyMaterialMap(questBoard, mats);
+            if (questBoard != null)
+            {
+                BoxCollider bc = questBoard.AddComponent<BoxCollider>();
+                bc.center = new Vector3(0f, 0.95f, 0f);
+                bc.size = new Vector3(1.5f, 1.9f, 0.55f);
+
+                GameObject qbLightGo = new GameObject("QuestBoardLight");
+                qbLightGo.transform.SetParent(questBoard.transform, false);
+                qbLightGo.transform.localPosition = new Vector3(0.86f, 1.45f, 0.25f);
+                Light qbLight = qbLightGo.AddComponent<Light>();
+                qbLight.type = LightType.Point;
+                qbLight.color = WarmAmber;
+                qbLight.intensity = 2.4f;
+                qbLight.range = 5.5f;
+
+                AddWorldInteractable(
+                    questBoard,
+                    "pier_quest_board",
+                    InteractableKind.QuestBoard,
+                    "E",
+                    "Check Requests",
+                    "NIGHTLY REQUESTS",
+                    "STARLIGHT PIER BOARD",
+                    "• Pip: Catch 3 Star-Catches to calibrate the Observatory.\n• Momo: Reel in a glowing Ribbon Koi.\n• Sora: Watch for Cotton-Candy Twilight skies.",
+                    2.4f,
+                    new Vector3(0f, 2.05f, 0f));
+                CreateWorldSignLabel(questBoard.transform, "NIGHTLY REQUESTS", new Vector3(0f, 1.62f, 0.19f), 0.075f, CloudCream);
+            }
+
+            // 4d. Star-Jar Display Case (beside Pip's Observatory)
+            GameObject jarCase = InstantiateModel("Prop_StarJarCase.fbx", "StarJarDisplayCase", parent, new Vector3(-5.3f, 0.58f, -2.55f), new Vector3(0f, 35f, 0f), Vector3.one);
+            ApplyMaterialMap(jarCase, mats);
+            if (jarCase != null)
+            {
+                BoxCollider bc = jarCase.AddComponent<BoxCollider>();
+                bc.center = new Vector3(0f, 0.82f, 0f);
+                bc.size = new Vector3(1.35f, 1.65f, 0.65f);
+
+                GameObject jarLightGo = new GameObject("StarJarLight");
+                jarLightGo.transform.SetParent(jarCase.transform, false);
+                jarLightGo.transform.localPosition = new Vector3(0f, 1.1f, 0.45f);
+                Light jarLight = jarLightGo.AddComponent<Light>();
+                jarLight.type = LightType.Point;
+                jarLight.color = StarbitGold;
+                jarLight.intensity = 2.6f;
+                jarLight.range = 5.0f;
+
+                AddWorldInteractable(
+                    jarCase,
+                    "star_jar_case",
+                    InteractableKind.StarJarCase,
+                    "E",
+                    "Display Catches",
+                    "MY STAR-JARS",
+                    "PIP'S SHOWCASE",
+                    "Six glowing Star-Jar shelves! Place your favorite Star-Catches here to illuminate Starlight Pier.",
+                    2.4f,
+                    new Vector3(0f, 1.85f, 0f));
+                CreateWorldSignLabel(jarCase.transform, "MY STAR-JARS", new Vector3(0f, 1.56f, 0.30f), 0.075f, InkBrown);
+            }
+
+            // 4e. Town Signpost
+            GameObject signpost = InstantiateModel("Prop_Signpost.fbx", "TownSignpost", parent, new Vector3(-3.1f, 0.58f, -0.35f), new Vector3(0f, 18f, 0f), Vector3.one);
+            ApplyMaterialMap(signpost, mats);
+            if (signpost != null)
+            {
+                CapsuleCollider cc = signpost.AddComponent<CapsuleCollider>();
+                cc.center = new Vector3(0f, 1.0f, 0f);
+                cc.radius = 0.28f;
+                cc.height = 2.0f;
+
+                AddWorldInteractable(
+                    signpost,
+                    "town_signpost",
+                    InteractableKind.Sign,
+                    "E",
+                    "Read Sign",
+                    "STARLIGHT PIER SIGNPOST",
+                    "",
+                    "← COTTON-CANDY CLIFFS\n↑ PRISM LAKE\n→ PIER LEDGES",
+                    2.3f,
+                    new Vector3(0f, 2.25f, 0f));
+            }
+
+            // 4f. Lighthouse Brass Plaque
+            GameObject plaque = InstantiateModel("Prop_BrassPlaque.fbx", "LighthouseBrassPlaque", parent, new Vector3(-5.2f, 0.92f, 2.85f), new Vector3(0f, 140f, 0f), Vector3.one);
+            ApplyMaterialMap(plaque, mats);
+            if (plaque != null)
+            {
+                BoxCollider bc = plaque.AddComponent<BoxCollider>();
+                bc.center = new Vector3(0f, 0.55f, 0f);
+                bc.size = new Vector3(0.7f, 1.1f, 0.45f);
+
+                AddWorldInteractable(
+                    plaque,
+                    "lighthouse_plaque",
+                    InteractableKind.Plaque,
+                    "E",
+                    "Read Plaque",
+                    "STARLIGHT POINT — EST. 1899",
+                    "BRASS PLAQUE",
+                    "\"STARLIGHT POINT — EST. 1899\"\nBuilt to guide wandering boats and drifting shooting stars safely home to the pier.",
+                    2.3f,
+                    new Vector3(0f, 1.45f, 0f));
+            }
+
+            // 4g. Two Glowing Fishing Ledge Markers
+            CreateFishingLedgeMarker(parent, "FishingLedge_PierTip", new Vector3(9.85f, 0.67f, 0.0f), mats["Mat_StarLedgeRing"]);
+            CreateFishingLedgeMarker(parent, "FishingLedge_SouthPier", new Vector3(5.4f, 0.67f, -1.35f), mats["Mat_StarLedgeRing"]);
 
             // 5. Lush Pink Star-Blossom Trees (framing North/West/SW without blocking camera sightlines)
             var blossomSpecs = new (string name, Vector3 pos, float rotY, float scale)[]
@@ -701,7 +860,7 @@ namespace StarFishing.Editor
             ApplyMaterialMap(stump, mats);
             if (stump != null) stump.AddComponent<SphereCollider>().radius = 0.5f;
 
-            GameObject bench = InstantiateModel("Prop_WoodBench.fbx", "PierBench", parent, new Vector3(-1.6f, 0.58f, 3.35f), new Vector3(0f, 160f, 0f), Vector3.one);
+            GameObject bench = InstantiateModel("Prop_WoodBench.fbx", "PierBench", parent, new Vector3(-0.35f, 0.58f, 3.65f), new Vector3(0f, 172f, 0f), Vector3.one);
             ApplyMaterialMap(bench, mats);
             if (bench != null)
             {
@@ -890,6 +1049,7 @@ namespace StarFishing.Editor
         {
             public GameObject root;
             public PlayerController3D controller;
+            public PlayerInteractionController interactionController;
             public StarAnglerAnimator animator;
             public Transform rodTip;
         }
@@ -909,6 +1069,17 @@ namespace StarFishing.Editor
             cc.height = 1.7f;
 
             PlayerController3D controller = root.AddComponent<PlayerController3D>();
+            PlayerInteractionController interactionController = root.AddComponent<PlayerInteractionController>();
+            PlayerFootstepAudio footstepAudio = root.AddComponent<PlayerFootstepAudio>();
+            AudioSource footstepSrc = root.AddComponent<AudioSource>();
+            footstepSrc.playOnAwake = false;
+            WireSerialized(footstepAudio, so =>
+            {
+                so.FindProperty("audioSource").objectReferenceValue = footstepSrc;
+                so.FindProperty("grassClip").objectReferenceValue = LoadAudio("Assets/_Project/Audio/SFX/sfx_footstep_grass.wav");
+                so.FindProperty("stoneClip").objectReferenceValue = LoadAudio("Assets/_Project/Audio/SFX/sfx_footstep_stone.wav");
+                so.FindProperty("woodClip").objectReferenceValue = LoadAudio("Assets/_Project/Audio/SFX/sfx_footstep_wood.wav");
+            });
             StarAnglerAnimator anim = root.AddComponent<StarAnglerAnimator>();
 
             // Instantiate sculpted Blender Chibi Star-Angler
@@ -984,6 +1155,7 @@ namespace StarFishing.Editor
             {
                 root = root,
                 controller = controller,
+                interactionController = interactionController,
                 animator = anim,
                 rodTip = rodTip.transform
             };
@@ -1043,7 +1215,7 @@ namespace StarFishing.Editor
             }
         }
 
-        private static void BuildM1Canvas(FishingStateMachine fsm)
+        private static void BuildM1Canvas(FishingStateMachine fsm, PlayerInteractionController interactionController, Camera worldCam)
         {
             Font uiFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
@@ -1258,6 +1430,158 @@ namespace StarFishing.Editor
                 so.FindProperty("mutationBadgeText").objectReferenceValue = mutText;
                 so.FindProperty("sessionStarbitsText").objectReferenceValue = starbitText;
             });
+
+            // Floating Interaction Prompt Pill
+            GameObject promptRoot = CreateImage("InteractionPromptPill", canvasGo.transform, pillSprite, CloudCream, new Vector2(280f, 54f));
+            RectTransform promptRt = promptRoot.GetComponent<RectTransform>();
+            GameObject keyBadge = CreateImage("KeyBadge", promptRoot.transform, pillSprite, StarbitGold, new Vector2(78f, 38f));
+            RectTransform keyRt = keyBadge.GetComponent<RectTransform>();
+            keyRt.anchorMin = keyRt.anchorMax = new Vector2(0f, 0.5f);
+            keyRt.pivot = new Vector2(0f, 0.5f);
+            keyRt.anchoredPosition = new Vector2(12f, 0f);
+            Text keyText = CreateText("KeyText", keyBadge.transform, uiFont, "E", 20, FontStyle.Bold, InkBrown);
+
+            GameObject labelGo = new GameObject("PromptLabel", typeof(RectTransform), typeof(Text));
+            labelGo.transform.SetParent(promptRoot.transform, false);
+            RectTransform labelRt = labelGo.GetComponent<RectTransform>();
+            labelRt.anchorMin = new Vector2(0f, 0f);
+            labelRt.anchorMax = new Vector2(1f, 1f);
+            labelRt.offsetMin = new Vector2(98f, 0f);
+            labelRt.offsetMax = new Vector2(-14f, 0f);
+            Text labelText = labelGo.GetComponent<Text>();
+            labelText.font = uiFont;
+            labelText.text = "Read Sign";
+            labelText.fontSize = 22;
+            labelText.fontStyle = FontStyle.Bold;
+            labelText.alignment = TextAnchor.MiddleLeft;
+            labelText.color = InkBrown;
+
+            // Cozy Sign / Plaque / NPC Inspection Card
+            GameObject inspectRoot = CreateImage("SignInspectionCard", canvasGo.transform, null, new Color(0.10f, 0.11f, 0.24f, 0.55f), Vector2.zero);
+            RectTransform inspectBgRt = inspectRoot.GetComponent<RectTransform>();
+            inspectBgRt.anchorMin = Vector2.zero;
+            inspectBgRt.anchorMax = Vector2.one;
+            inspectBgRt.offsetMin = Vector2.zero;
+            inspectBgRt.offsetMax = Vector2.zero;
+
+            GameObject inspectCard = CreateImage("InspectionCloudCard", inspectRoot.transform, cardSprite, Color.white, new Vector2(680f, 410f));
+            RectTransform inspectCardRt = inspectCard.GetComponent<RectTransform>();
+
+            GameObject titleGo = new GameObject("InspectionTitle", typeof(RectTransform), typeof(Text));
+            titleGo.transform.SetParent(inspectCard.transform, false);
+            RectTransform titleRt = titleGo.GetComponent<RectTransform>();
+            titleRt.anchoredPosition = new Vector2(0f, 128f);
+            titleRt.sizeDelta = new Vector2(600f, 52f);
+            Text titleText = titleGo.GetComponent<Text>();
+            titleText.font = uiFont;
+            titleText.text = "STARLIGHT PIER";
+            titleText.fontSize = 34;
+            titleText.fontStyle = FontStyle.Bold;
+            titleText.alignment = TextAnchor.MiddleCenter;
+            titleText.color = InkBrown;
+
+            GameObject subPill = CreateImage("InspectionSubPill", inspectCard.transform, pillSprite, StarbitGold, new Vector2(360f, 42f));
+            subPill.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, 76f);
+            Text subText = CreateText("InspectionSubText", subPill.transform, uiFont, "SUBTITLE", 20, FontStyle.Bold, InkBrown);
+
+            GameObject bodyGo = new GameObject("InspectionBody", typeof(RectTransform), typeof(Text));
+            bodyGo.transform.SetParent(inspectCard.transform, false);
+            RectTransform bodyRt = bodyGo.GetComponent<RectTransform>();
+            bodyRt.anchoredPosition = new Vector2(0f, -18f);
+            bodyRt.sizeDelta = new Vector2(560f, 140f);
+            Text bodyText = bodyGo.GetComponent<Text>();
+            bodyText.font = uiFont;
+            bodyText.text = "";
+            bodyText.fontSize = 24;
+            bodyText.fontStyle = FontStyle.Normal;
+            bodyText.alignment = TextAnchor.MiddleCenter;
+            bodyText.color = InkBrown;
+
+            GameObject closeBtnGo = CreateImage("CloseInspectButton", inspectCard.transform, pillSprite, MintTeal, new Vector2(260f, 50f));
+            closeBtnGo.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -138f);
+            Button closeBtn = closeBtnGo.AddComponent<Button>();
+            CreateText("CloseInspectText", closeBtnGo.transform, uiFont, "[E / Esc] Close", 22, FontStyle.Bold, InkBrown);
+
+            InteractionPromptUI promptUI = canvasGo.AddComponent<InteractionPromptUI>();
+            WireSerialized(promptUI, so =>
+            {
+                so.FindProperty("interactionController").objectReferenceValue = interactionController;
+                so.FindProperty("fishingStateMachine").objectReferenceValue = fsm;
+                so.FindProperty("worldCamera").objectReferenceValue = worldCam;
+                so.FindProperty("promptRoot").objectReferenceValue = promptRoot;
+                so.FindProperty("promptRect").objectReferenceValue = promptRt;
+                so.FindProperty("promptKeyText").objectReferenceValue = keyText;
+                so.FindProperty("promptLabelText").objectReferenceValue = labelText;
+                so.FindProperty("promptKeyBg").objectReferenceValue = keyBadge.GetComponent<Image>();
+                so.FindProperty("inspectionRoot").objectReferenceValue = inspectRoot;
+                so.FindProperty("inspectionCardRect").objectReferenceValue = inspectCardRt;
+                so.FindProperty("inspectionTitleText").objectReferenceValue = titleText;
+                so.FindProperty("inspectionSubTitleRoot").objectReferenceValue = subPill;
+                so.FindProperty("inspectionSubTitleText").objectReferenceValue = subText;
+                so.FindProperty("inspectionBodyText").objectReferenceValue = bodyText;
+                so.FindProperty("closeButton").objectReferenceValue = closeBtn;
+            });
+        }
+
+        private static void AddWorldInteractable(
+            GameObject target,
+            string id,
+            InteractableKind kind,
+            string promptKey,
+            string promptAction,
+            string title,
+            string subTitle,
+            string body,
+            float radius,
+            Vector3 anchorLocalPos)
+        {
+            if (target == null) return;
+            GameObject anchor = new GameObject("PromptAnchor");
+            anchor.transform.SetParent(target.transform, false);
+            anchor.transform.localPosition = anchorLocalPos;
+
+            WorldInteractable interactable = target.AddComponent<WorldInteractable>();
+            WireSerialized(interactable, so =>
+            {
+                so.FindProperty("interactableId").stringValue = id;
+                so.FindProperty("kind").enumValueIndex = (int)kind;
+                so.FindProperty("promptKey").stringValue = promptKey;
+                so.FindProperty("promptActionText").stringValue = promptAction;
+                so.FindProperty("signTitle").stringValue = title;
+                so.FindProperty("signSubTitle").stringValue = subTitle;
+                so.FindProperty("inspectionBody").stringValue = body;
+                so.FindProperty("interactionRadius").floatValue = radius;
+                so.FindProperty("promptAnchor").objectReferenceValue = anchor.transform;
+            });
+        }
+
+        private static void CreateWorldSignLabel(Transform parent, string text, Vector3 localPos, float charSize, Color color)
+        {
+            GameObject labelGo = new GameObject("SignLabel3D");
+            labelGo.transform.SetParent(parent, false);
+            labelGo.transform.localPosition = localPos;
+            labelGo.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            TextMesh tm = labelGo.AddComponent<TextMesh>();
+            tm.text = text;
+            tm.characterSize = charSize;
+            tm.fontSize = 36;
+            tm.anchor = TextAnchor.MiddleCenter;
+            tm.alignment = TextAlignment.Center;
+            tm.color = color;
+        }
+
+        private static void CreateFishingLedgeMarker(Transform parent, string name, Vector3 pos, Material ringMat)
+        {
+            GameObject marker = CreatePrimitive(
+                name,
+                PrimitiveType.Cylinder,
+                parent,
+                pos,
+                Vector3.zero,
+                new Vector3(1.15f, 0.015f, 1.15f),
+                ringMat,
+                false);
+            marker.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
         }
 
         private static GameObject CreatePrimitive(

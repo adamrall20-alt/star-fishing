@@ -6,7 +6,7 @@ namespace StarFishing.Player
 {
     /// <summary>
     /// Cozy 3D Animal Crossing-style player movement with WASD / Arrow Keys,
-    /// CharacterController collision, fishing ledge detection, and auto-facing water when casting.
+    /// CharacterController collision, fish-anywhere shoreline detection, and auto-facing water when casting.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public class PlayerController3D : MonoBehaviour
@@ -16,36 +16,58 @@ namespace StarFishing.Player
         [SerializeField] private float turnSpeed = 12f;
         [SerializeField] private float gravity = -18f;
 
+        [Header("Shoreline Fishing")]
+        [SerializeField] private float waterSurfaceY = ShorelineFishingSolver.DefaultWaterSurfaceY;
+        [SerializeField] private float waterEdgeReach = ShorelineFishingSolver.DefaultMaxEdgeReach;
+        [SerializeField] private float minCastDistance = ShorelineFishingSolver.DefaultMinCastDistance;
+        [SerializeField] private float maxCastDistance = ShorelineFishingSolver.DefaultMaxCastDistance;
+        [SerializeField] private LayerMask landLayerMask = ~0;
+
         [Header("References")]
         [SerializeField] private FishingStateMachine fishingStateMachine;
         [SerializeField] private StarAnglerAnimator anglerAnimator;
-        [SerializeField] private FishingSpotTrigger[] fishingSpots;
+        [SerializeField] private PlayerInteractionController interactionController;
+        [SerializeField] private PlayerFootstepAudio footstepAudio;
 
         public bool IsMoving { get; private set; }
         public float NormalizedMoveSpeed { get; private set; }
-        public FishingSpotTrigger ActiveFishingSpot { get; private set; }
+        public bool CanFishHere { get; private set; }
+        public Vector3 ActiveCastDirection { get; private set; } = Vector3.right;
 
         private CharacterController _cc;
         private float _verticalVelocity;
+        private readonly RaycastHit[] _landProbeHits = new RaycastHit[8];
 
         private void Awake()
         {
             _cc = GetComponent<CharacterController>();
+            if (fishingStateMachine == null)
+            {
+                fishingStateMachine = FindFirstObjectByType<FishingStateMachine>();
+            }
+            if (interactionController == null)
+            {
+                interactionController = GetComponent<PlayerInteractionController>();
+            }
+            if (footstepAudio == null)
+            {
+                footstepAudio = GetComponent<PlayerFootstepAudio>();
+            }
         }
 
         private void Update()
         {
-            UpdateFishingSpotProximity();
-
             bool isFishingLocked = fishingStateMachine != null && fishingStateMachine.CurrentState != FishingState.Idle;
+            bool isInspectLocked = interactionController != null && interactionController.IsInputLocked;
 
-            if (isFishingLocked)
+            if (isFishingLocked || isInspectLocked)
             {
                 IsMoving = false;
                 NormalizedMoveSpeed = 0f;
-                FaceActiveWater();
+                if (isFishingLocked) FaceActiveWater();
                 ApplyGravityOnly();
                 anglerAnimator?.SetWalkSpeed(0f);
+                footstepAudio?.TickFootsteps(false, _cc.isGrounded, transform.position, Time.deltaTime);
                 return;
             }
 
@@ -75,6 +97,9 @@ namespace StarFishing.Player
             _cc.Move(velocity * Time.deltaTime);
 
             anglerAnimator?.SetWalkSpeed(NormalizedMoveSpeed);
+            footstepAudio?.TickFootsteps(IsMoving, _cc.isGrounded, transform.position, Time.deltaTime);
+
+            UpdateShorelineFishing();
         }
 
         private void ApplyGravityOnly()
@@ -89,8 +114,7 @@ namespace StarFishing.Player
 
         private void FaceActiveWater()
         {
-            if (ActiveFishingSpot == null || ActiveFishingSpot.CastFaceTarget == null) return;
-            Vector3 dir = ActiveFishingSpot.CastFaceTarget.position - transform.position;
+            Vector3 dir = fishingStateMachine != null ? fishingStateMachine.ActiveCastDirection : ActiveCastDirection;
             dir.y = 0f;
             if (dir.sqrMagnitude > 0.001f)
             {
@@ -99,31 +123,58 @@ namespace StarFishing.Player
             }
         }
 
-        private void UpdateFishingSpotProximity()
+        private void UpdateShorelineFishing()
         {
-            FishingSpotTrigger found = null;
-            if (fishingSpots != null)
+            bool canFish = ShorelineFishingSolver.TryFindWaterCastSpan(
+                transform.position,
+                transform.forward,
+                IsLandAt,
+                out WaterCastSolution solution,
+                waterSurfaceY,
+                waterEdgeReach,
+                minCastDistance,
+                maxCastDistance);
+
+            CanFishHere = canFish;
+            if (canFish)
             {
-                for (int i = 0; i < fishingSpots.Length; i++)
-                {
-                    if (fishingSpots[i] != null && fishingSpots[i].IsPlayerInRange(transform.position))
-                    {
-                        found = fishingSpots[i];
-                        break;
-                    }
-                }
+                ActiveCastDirection = solution.CastDirection;
             }
 
-            ActiveFishingSpot = found;
             if (fishingStateMachine != null)
             {
-                bool canFish = found != null;
                 fishingStateMachine.SetCanFish(
                     canFish,
-                    found != null ? found.WaterCastMinPoint : null,
-                    found != null ? found.WaterCastMaxPoint : null
-                );
+                    solution.WaterMinPoint,
+                    solution.WaterMaxPoint,
+                    solution.CastDirection);
             }
+        }
+
+        private bool IsLandAt(Vector3 worldPoint)
+        {
+            // Cast downward from above island/pier guard walls to just above the water plane.
+            const float probeStartY = 4.5f;
+            float probeDistance = Mathf.Max(0.5f, probeStartY - (waterSurfaceY + 0.05f));
+            Vector3 origin = new Vector3(worldPoint.x, probeStartY, worldPoint.z);
+
+            int hitCount = Physics.RaycastNonAlloc(
+                origin,
+                Vector3.down,
+                _landProbeHits,
+                probeDistance,
+                landLayerMask,
+                QueryTriggerInteraction.Ignore);
+
+            for (int i = 0; i < hitCount; i++)
+            {
+                Collider col = _landProbeHits[i].collider;
+                if (col == null) continue;
+                if (col == _cc || col.transform.IsChildOf(transform)) continue;
+                return true;
+            }
+
+            return false;
         }
 
         private static Vector2 ReadMoveInput()

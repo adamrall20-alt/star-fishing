@@ -43,7 +43,15 @@ namespace StarFishing.Fishing
         [SerializeField] private List<CatchDefinition> catchPool = new List<CatchDefinition>();
 
         public FishingState CurrentState { get; private set; } = FishingState.Idle;
+        public bool ExternalInputLocked { get; set; }
         public bool CanFish { get; private set; } = true;
+        public Vector3 ActiveCastDirection { get; private set; } = Vector3.right;
+        public Vector3 ActiveWaterMinPoint => _hasDynamicCastSpan
+            ? _dynamicWaterCastMin
+            : (waterCastMinPoint != null ? waterCastMinPoint.position : new Vector3(13.5f, 0.05f, 0f));
+        public Vector3 ActiveWaterMaxPoint => _hasDynamicCastSpan
+            ? _dynamicWaterCastMax
+            : (waterCastMaxPoint != null ? waterCastMaxPoint.position : new Vector3(19.5f, 0.05f, 0f));
         public float CastCharge01 { get; private set; }
         public float PerfectZoneMin => perfectZoneMin;
         public float PerfectZoneMax => perfectZoneMax;
@@ -73,6 +81,9 @@ namespace StarFishing.Fishing
         private float _lanternVelocity;
         private int _consecutiveCommons;
         private FishAIPattern? _debugForcedPattern;
+        private bool _hasDynamicCastSpan;
+        private Vector3 _dynamicWaterCastMin;
+        private Vector3 _dynamicWaterCastMax;
 
         private void Start()
         {
@@ -91,7 +102,7 @@ namespace StarFishing.Fishing
             switch (CurrentState)
             {
                 case FishingState.Idle:
-                    if (CanFish && actionDown)
+                    if (CanFish && !ExternalInputLocked && actionDown)
                     {
                         CastCharge01 = 0f;
                         _chargeDirection = 1f;
@@ -144,10 +155,44 @@ namespace StarFishing.Fishing
             }
         }
 
+        public void SetCanFish(bool canFish, Vector3 castMinPoint, Vector3 castMaxPoint, Vector3 castDirection)
+        {
+            if (canFish)
+            {
+                _hasDynamicCastSpan = true;
+                _dynamicWaterCastMin = castMinPoint;
+                _dynamicWaterCastMax = castMaxPoint;
+
+                Vector3 flatDir = new Vector3(castDirection.x, 0f, castDirection.z);
+                if (flatDir.sqrMagnitude > 0.0001f)
+                {
+                    ActiveCastDirection = flatDir.normalized;
+                }
+            }
+
+            if (CanFish != canFish)
+            {
+                CanFish = canFish;
+                OnCanFishChanged?.Invoke(CanFish);
+            }
+        }
+
         public void SetCanFish(bool canFish, Transform spotMinPoint, Transform spotMaxPoint)
         {
             if (spotMinPoint != null) waterCastMinPoint = spotMinPoint;
             if (spotMaxPoint != null) waterCastMaxPoint = spotMaxPoint;
+            _hasDynamicCastSpan = false;
+
+            if (spotMinPoint != null && spotMaxPoint != null)
+            {
+                Vector3 dir = spotMaxPoint.position - spotMinPoint.position;
+                dir.y = 0f;
+                if (dir.sqrMagnitude > 0.0001f)
+                {
+                    ActiveCastDirection = dir.normalized;
+                }
+            }
+
             if (CanFish != canFish)
             {
                 CanFish = canFish;
@@ -336,10 +381,20 @@ namespace StarFishing.Fishing
 
         private Vector3 ComputeWaterLandingPosition(float charge01)
         {
-            Vector3 minP = waterCastMinPoint != null ? waterCastMinPoint.position : new Vector3(13.5f, 0.05f, 0f);
-            Vector3 maxP = waterCastMaxPoint != null ? waterCastMaxPoint.position : new Vector3(19.5f, 0.05f, 0f);
+            Vector3 minP = ActiveWaterMinPoint;
+            Vector3 maxP = ActiveWaterMaxPoint;
             Vector3 pos = Vector3.Lerp(minP, maxP, Mathf.Clamp01(charge01));
-            pos.z += UnityEngine.Random.Range(-0.85f, 0.85f);
+
+            Vector3 castDir = maxP - minP;
+            castDir.y = 0f;
+            if (castDir.sqrMagnitude > 0.0001f)
+            {
+                castDir.Normalize();
+                Vector3 lateral = new Vector3(-castDir.z, 0f, castDir.x);
+                pos += lateral * UnityEngine.Random.Range(-0.65f, 0.65f);
+            }
+
+            pos.y = minP.y;
             return pos;
         }
 

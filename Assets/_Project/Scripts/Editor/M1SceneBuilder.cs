@@ -20,7 +20,7 @@ namespace StarFishing.Editor
         private static readonly Color InkBrown = new Color(0.29f, 0.21f, 0.18f, 1f);         // #4A352E
         private static readonly Color CocoaWood = new Color(0.56f, 0.39f, 0.30f, 1f);
         private static readonly Color PlankWood = new Color(0.95f, 0.88f, 0.80f, 1f);        // Light tint over warm plank texture
-        private static readonly Color KnitCream = new Color(0.95f, 0.90f, 0.82f, 1f);        // #E6D3B8 brightened
+        private static readonly Color KnitCream = new Color(0.90f, 0.84f, 0.75f, 1f);        // #E6D3B8 warm cream
         private static readonly Color CloudCream = new Color(1.00f, 0.98f, 0.90f, 1f);       // #FFF9E6
         private static readonly Color Terracotta = new Color(0.84f, 0.38f, 0.30f, 1f);       // #C95B48
         private static readonly Color MeadowMoss = new Color(0.92f, 0.96f, 0.88f, 1f);       // Subtle tint over grass texture
@@ -351,7 +351,7 @@ namespace StarFishing.Editor
             Light sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional;
             sun.color = new Color(1.00f, 0.92f, 0.98f, 1f);
-            sun.intensity = 1.45f;
+            sun.intensity = 1.28f;
             sun.shadows = LightShadows.Soft;
             sun.shadowStrength = 0.48f;
             sun.shadowBias = 0.04f;

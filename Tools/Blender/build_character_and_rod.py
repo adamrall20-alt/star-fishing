@@ -761,12 +761,9 @@ def build_star_angler():
         join_objects(arm_parts, pivot_name, parent=root, pivot_world=sh_pos)
 
     # ------------------------------------------------------------------
-    # HEAD PIVOT (Empty parent containing Head_Mesh + 4 Face_* expressions)
+    # HEAD PIVOT (Head_Mesh joined directly as HeadPivot + 4 Face_* children)
     # ------------------------------------------------------------------
     head_pivot_pos = (0.0, 0.0, 0.94)
-    head_pivot_obj = make_empty("HeadPivot", location=head_pivot_pos)
-    bpy.context.view_layer.objects.active = head_pivot_obj
-    head_pivot_obj.parent = root
     head_parts = []
 
     head_center = Vector((0.0, 0.0, 1.215))
@@ -894,7 +891,7 @@ def build_star_angler():
         )
         face_default_parts.extend([sclera, iris, lash, shine1, shine2])
     face_default_parts.append(build_smile_tube("Def_Smile"))
-    join_objects(face_default_parts, "Face_Default", parent=head_pivot_obj, pivot_world=head_pivot_pos)
+    face_default_obj = join_objects(face_default_parts, "Face_Default", parent=None, pivot_world=head_pivot_pos)
 
     # Expression 2: Face_Blink (Soft closed-eye arches)
     face_blink_parts = build_common_face_base("Blink", -0.008)
@@ -910,7 +907,7 @@ def build_star_angler():
             pts.append((lx, ly, lz, 0.0085))
         face_blink_parts.append(make_tube_curve(f"Blink_Eye_{s_name}", pts, bevel_resolution=4, resolution_u=8, mat_name="Mat_ChibiHair"))
     face_blink_parts.append(build_smile_tube("Blink_Smile"))
-    join_objects(face_blink_parts, "Face_Blink", parent=head_pivot_obj, pivot_world=head_pivot_pos)
+    face_blink_obj = join_objects(face_blink_parts, "Face_Blink", parent=None, pivot_world=head_pivot_pos)
 
     # Expression 3: Face_Happy (Joyful ^ ^ laughing eyes + open happy mouth)
     face_happy_parts = build_common_face_base("Happy", 0.012)
@@ -931,7 +928,7 @@ def build_star_angler():
         "Happy_Mouth", radius=1.0, loc=(0.0, my - 0.004, mz),
         scale=(0.046, 0.012, 0.032), segments=16, rings=10, mat_name="Mat_ChibiMouth",
     ))
-    join_objects(face_happy_parts, "Face_Happy", parent=head_pivot_obj, pivot_world=head_pivot_pos)
+    face_happy_obj = join_objects(face_happy_parts, "Face_Happy", parent=None, pivot_world=head_pivot_pos)
 
     # Expression 4: Face_Surprised (Wide sparkling eyes + raised brows + 'O' mouth)
     face_surp_parts = build_common_face_base("Surp", 0.020)
@@ -964,7 +961,7 @@ def build_star_angler():
         "Surp_Mouth", radius=1.0, loc=(0.0, my_s - 0.004, mz_s),
         scale=(0.026, 0.012, 0.032), segments=16, rings=10, mat_name="Mat_ChibiMouth",
     ))
-    join_objects(face_surp_parts, "Face_Surprised", parent=head_pivot_obj, pivot_world=head_pivot_pos)
+    face_surp_obj = join_objects(face_surp_parts, "Face_Surprised", parent=None, pivot_world=head_pivot_pos)
 
     # 4) Hair Cap (back + upper forehead band tucked under beanie, cleanly scooped behind ears!)
     bm_hair = bmesh.new()
@@ -1102,7 +1099,13 @@ def build_star_angler():
     pompom = make_fluffy_pompom("BeaniePomPom", center=pom_center, radius=0.105, mat_name="Mat_KnitCream")
     head_parts.append(pompom)
 
-    join_objects(head_parts, "Head_Mesh", parent=head_pivot_obj, pivot_world=head_pivot_pos)
+    head_pivot_obj = join_objects(head_parts, "HeadPivot", parent=root, pivot_world=head_pivot_pos)
+    for face_obj in (face_default_obj, face_blink_obj, face_happy_obj, face_surp_obj):
+        if face_obj is not None:
+            face_obj.parent = head_pivot_obj
+            face_obj.matrix_parent_inverse = Matrix.Identity(4)
+            face_obj.location = Vector((0.0, 0.0, 0.0))
+            face_obj.rotation_euler = Euler((0.0, 0.0, 0.0), "XYZ")
 
     # Export Char_StarAngler.fbx
     out_path = os.path.join(PROJECT_ROOT, "Assets", "_Project", "Art", "Models", "Char_StarAngler.fbx")

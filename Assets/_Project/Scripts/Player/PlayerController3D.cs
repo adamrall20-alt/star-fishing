@@ -180,6 +180,7 @@ namespace StarFishing.Player
                 Collider col = _landProbeHits[i].collider;
                 if (col == null) continue;
                 if (col == _cc || col.transform.IsChildOf(transform)) continue;
+                if (col.gameObject.name.StartsWith("Wall_")) continue;
                 return true;
             }
 

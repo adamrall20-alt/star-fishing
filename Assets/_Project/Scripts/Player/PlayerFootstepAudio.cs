@@ -64,8 +64,8 @@ namespace StarFishing.Player
                 return FootstepSurface.WoodPier;
             }
 
-            Vector2 plazaDelta = new Vector2(worldPosition.x + 2.2f, worldPosition.z);
-            if (plazaDelta.magnitude < 3.6f)
+            Vector2 plazaDelta = new Vector2(worldPosition.x + 4.0f, worldPosition.z);
+            if (plazaDelta.magnitude < 4.6f)
             {
                 return FootstepSurface.Cobblestone;
             }

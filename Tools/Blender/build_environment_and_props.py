@@ -508,10 +508,10 @@ def build_wooden_pier():
 
 
 # =============================================================================
-# 4. Env_StarlightIsland.fbx (Unity-aligned via u2b)
+# 4. Env_StarlightIsland.fbx (5x Bigger Animal Crossing Multi-Tier Island)
 # =============================================================================
-ISLAND_CENTER_UX = -4.8
-ISLAND_CENTER_UZ = 0.2
+ISLAND_CENTER_UX = -15.5
+ISLAND_CENTER_UZ = 0.0
 
 
 def _angle_diff(a: float, b: float) -> float:
@@ -519,12 +519,67 @@ def _angle_diff(a: float, b: float) -> float:
     return d
 
 
+def _smoothstep(edge0: float, edge1: float, x: float) -> float:
+    t = max(0.0, min(1.0, (x - edge0) / (edge1 - edge0))) if abs(edge1 - edge0) > 1e-6 else 0.0
+    return t * t * (3.0 - 2.0 * t)
+
+
+def _dist_to_segment_2d(px: float, pz: float, ax: float, az: float, bx: float, bz: float):
+    vx, vz = bx - ax, bz - az
+    wx, wz = px - ax, pz - az
+    len2 = vx * vx + vz * vz
+    if len2 < 1e-6:
+        return math.hypot(wx, wz), 0.0
+    t = max(0.0, min(1.0, (wx * vx + wz * vz) / len2))
+    projx = ax + t * vx
+    projz = az + t * vz
+    return math.hypot(px - projx, pz - projz), t
+
+
+def _hill_with_ramp(ux: float, uz: float, cx: float, cz: float, r_flat: float, r_outer: float, height: float,
+                    rx0: float, rz0: float, rx1: float, rz1: float, ramp_half_w: float) -> float:
+    d = math.hypot(ux - cx, uz - cz)
+    hill_t = 1.0 - _smoothstep(r_flat, r_outer, d)
+    d_seg, seg_t = _dist_to_segment_2d(ux, uz, rx0, rz0, rx1, rz1)
+    ramp_mask = 1.0 - _smoothstep(ramp_half_w * 0.55, ramp_half_w, d_seg)
+    ramp_h = _smoothstep(0.0, 1.0, seg_t) * height
+    return max(hill_t * height, ramp_mask * ramp_h)
+
+
+def terrain_height_unity(ux: float, uz: float) -> float:
+    """Analytical Animal Crossing multi-tier heightfield (mirrored in M1SceneBuilder.cs)."""
+    h = 0.58
+
+    # Hill 1: NW Lighthouse Bluff (+1.47 -> Y=2.05) with SE ramp
+    h1 = _hill_with_ramp(ux, uz, -22.5, 9.5, 5.2, 7.8, 1.47, -17.8, 4.8, -19.8, 6.8, 1.9)
+    # Hill 2: NE Blossom Hill (+1.27 -> Y=1.85) with South ramp
+    h2 = _hill_with_ramp(ux, uz, -9.5, 11.8, 4.2, 6.6, 1.27, -9.5, 5.8, -9.5, 8.4, 1.8)
+    # Hill 3: West Observatory Ridge (+0.87 -> Y=1.45) with East ramp
+    h3 = _hill_with_ramp(ux, uz, -26.5, -3.2, 4.8, 7.4, 0.87, -19.8, -3.2, -22.4, -3.2, 1.9)
+
+    h += max(h1, max(h2, h3))
+
+    # Inland Fishable Starlight Pond at (-14.2, -8.2), rx=4.9, rz=3.9
+    pdx = (ux - (-14.2)) / 4.9
+    pdz = (uz - (-8.2)) / 3.9
+    pd = math.hypot(pdx, pdz)
+    if pd < 1.08:
+        pond_t = 1.0 - _smoothstep(0.80, 1.08, pd)
+        h -= pond_t * 1.23  # drops from 0.58 down to -0.65
+
+    # Gentle meadow undulation away from plaza/pond/hills
+    dist_plaza = math.hypot(ux - (-4.8), uz)
+    flat_mask = _smoothstep(3.0, 5.5, dist_plaza) * _smoothstep(1.05, 1.35, pd)
+    if h1 < 0.05 and h2 < 0.05 and h3 < 0.05:
+        h += 0.032 * math.sin(ux * 0.25 + 0.5) * math.cos(uz * 0.22) * flat_mask
+
+    return h
+
+
 def _island_radius_unity(theta: float) -> tuple:
     """
-    Shared Unity-space organic shoreline radius (rx, rz) centered at Unity (-4.8, +0.2).
-    theta = atan2(uz - cz, ux - cx) in Unity XZ:
-      - theta = 0 is +X (East, Pier Landing)
-      - theta ~ 2.30 rad is NW (Lighthouse Headland)
+    Shared Unity-space organic shoreline radius (rx, rz) centered at Unity (-15.5, 0.0).
+    East Pier Landing stays cleanly at X ~ +2.15, Z ~ 0.
     """
     wobble = (
         1.0
@@ -532,129 +587,93 @@ def _island_radius_unity(theta: float) -> tuple:
         + 0.035 * math.sin(3.0 * theta + 0.4)
         + 0.020 * math.cos(5.0 * theta - 0.6)
     )
-    # NW Lighthouse Headland fullness around theta = 2.30 rad
     nw_bump = 1.0 + 0.10 * math.exp(-(_angle_diff(theta, 2.30) ** 2) / 0.42)
-    # East Pier Landing taper around theta = 0 so shoreline lands cleanly at X ~ +2.15
-    east_factor = 1.0 - 0.175 * math.exp(-(_angle_diff(theta, 0.0) ** 2) / 0.30)
-    rx = 8.6 * wobble * nw_bump * east_factor
-    rz = 8.0 * wobble * nw_bump
+    east_factor = 1.0 - 0.195 * math.exp(-(_angle_diff(theta, 0.0) ** 2) / 0.28)
+    rx = 20.5 * wobble * nw_bump * east_factor
+    rz = 18.8 * wobble * nw_bump
     return rx, rz
 
 
 def _build_island_cliff_and_turf():
-    """Build layered earthy cliff underside (Mat_CliffSoil) and overhanging plush turf cap (Mat_MeadowMoss)."""
+    """Build 5x bigger polar-grid Animal Crossing terrain + layered cliff skirt."""
     cx, cz = ISLAND_CENTER_UX, ISLAND_CENTER_UZ
-    segs = 80
+    segs = 112
+    radial_rings = 28
 
-    # --- A. Layered Earthy Cliff Underside (Mat_CliffSoil) ---
-    cliff_rings = [
-        (1.14, -1.90, 0.04),
-        (1.10, -1.30, 0.05),
-        (1.04, -0.65, 0.06),
-        (1.00, -0.15, 0.055),
-        (0.97,  0.18, 0.04),
-        (0.94,  0.42, 0.02),
-    ]
+    # 1. Walkable multi-tier terrain surface (polar grid from r=0.04..1.00)
     bm = bmesh.new()
     rings = []
-    for ri, (sc, uy, amp) in enumerate(cliff_rings):
-        ring = []
-        for i in range(segs):
-            ang = 2.0 * math.pi * i / segs
-            rx, rz = _island_radius_unity(ang)
-            strata = 1.0 + amp * math.sin(7.0 * ang + ri * 0.9) + amp * 0.5 * math.cos(11.0 * ang - ri * 0.5)
-            ux = cx + rx * sc * strata * math.cos(ang)
-            uz = cz + rz * sc * strata * math.sin(ang)
-            ring.append(bm.verts.new(u2b(ux, uy, uz)))
-        rings.append(ring)
-
-    for j in range(len(rings) - 1):
-        r0, r1 = rings[j], rings[j + 1]
-        for i in range(segs):
-            ni = (i + 1) % segs
-            bm.faces.new((r0[i], r0[ni], r1[ni], r1[i]))
-
-    c_bot = bm.verts.new(u2b(cx, -1.90, cz))
-    c_top = bm.verts.new(u2b(cx, 0.42, cz))
-    for i in range(segs):
-        ni = (i + 1) % segs
-        bm.faces.new((c_bot, rings[0][ni], rings[0][i]))
-        bm.faces.new((c_top, rings[-1][i], rings[-1][ni]))
-
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    cliff_mesh = bpy.data.meshes.new("Island_CliffSoil")
-    bm.to_mesh(cliff_mesh)
-    bm.free()
-    cliff_obj = bpy.data.objects.new("Island_CliffSoil", cliff_mesh)
-    bpy.context.collection.objects.link(cliff_obj)
-    smooth_shade(cliff_obj)
-    assign_mat(cliff_obj, "Mat_CliffSoil")
-
-    # --- B. Plush Rounded Overhanging Mossy Turf Cap (Mat_MeadowMoss) ---
-    turf_rings = [
-        (0.18, 0.580),
-        (0.38, 0.582),
-        (0.58, 0.584),
-        (0.76, 0.582),
-        (0.89, 0.572),
-        (0.955, 0.530),
-        (1.005, 0.420),
-        (1.015, 0.260),
-        (0.990, 0.120),
-        (0.930, 0.060),
-    ]
-    bm2 = bmesh.new()
-    trings = []
-    for ri, (sc, uy_base) in enumerate(turf_rings):
+    for ri in range(radial_rings):
+        sc = 0.04 + 0.96 * (ri / (radial_rings - 1))
         ring = []
         for i in range(segs):
             ang = 2.0 * math.pi * i / segs
             rx, rz = _island_radius_unity(ang)
             ux = cx + rx * sc * math.cos(ang)
             uz = cz + rz * sc * math.sin(ang)
-            uy = uy_base
-            if sc <= 0.89:
-                dist_plaza = math.hypot(ux - (-2.0), uz)
-                dist_lh = math.hypot(ux - (-7.0), uz - 4.4)
-                dist_obs = math.hypot(ux - (-7.6), uz - (-1.4))
-                flat_mask = (
-                    min(1.0, max(0.0, (dist_plaza - 2.6) / 2.0))
-                    * min(1.0, max(0.0, (dist_lh - 3.0) / 1.5))
-                    * min(1.0, max(0.0, (dist_obs - 2.5) / 1.5))
-                )
-                undul = 0.024 * math.sin(ux * 0.45 + 0.5) * math.cos(uz * 0.42)
-                uy += undul * flat_mask
-            elif sc >= 0.96:
-                uy += 0.032 * math.sin(6.0 * ang + 0.4)
-            ring.append(bm2.verts.new(u2b(ux, uy, uz)))
-        trings.append(ring)
+            uy = terrain_height_unity(ux, uz)
+            if sc > 0.94:
+                edge_drop = _smoothstep(0.94, 1.00, sc)
+                uy = uy * (1.0 - edge_drop * 0.35) + 0.36 * (edge_drop * 0.35)
+            ring.append(bm.verts.new(u2b(ux, uy, uz)))
+        rings.append(ring)
 
-    c_mid = bm2.verts.new(u2b(cx, 0.580, cz))
+    c_mid = bm.verts.new(u2b(cx, terrain_height_unity(cx, cz), cz))
     for i in range(segs):
         ni = (i + 1) % segs
-        bm2.faces.new((c_mid, trings[0][i], trings[0][ni]))
+        bm.faces.new((c_mid, rings[0][i], rings[0][ni]))
 
-    for j in range(len(trings) - 1):
-        r0, r1 = trings[j], trings[j + 1]
+    for j in range(len(rings) - 1):
+        r0, r1 = rings[j], rings[j + 1]
         for i in range(segs):
             ni = (i + 1) % segs
-            bm2.faces.new((r0[i], r1[i], r1[ni], r0[ni]))
+            bm.faces.new((r0[i], r1[i], r1[ni], r0[ni]))
 
-    c_under = bm2.verts.new(u2b(cx, 0.060, cz))
-    for i in range(segs):
-        ni = (i + 1) % segs
-        bm2.faces.new((c_under, trings[-1][ni], trings[-1][i]))
+    # 2. Outer cliff skirt descending from shoreline (sc=1.00) down to Y=-1.90 (sc=1.10)
+    skirt_specs = [
+        (1.015, 0.22),
+        (1.035, -0.25),
+        (1.065, -0.95),
+        (1.100, -1.90),
+    ]
+    skirt_rings = [rings[-1]]
+    for sc, uy in skirt_specs:
+        sring = []
+        for i in range(segs):
+            ang = 2.0 * math.pi * i / segs
+            rx, rz = _island_radius_unity(ang)
+            ux = cx + rx * sc * math.cos(ang)
+            uz = cz + rz * sc * math.sin(ang)
+            sring.append(bm.verts.new(u2b(ux, uy, uz)))
+        skirt_rings.append(sring)
 
-    bmesh.ops.recalc_face_normals(bm2, faces=bm2.faces)
-    turf_mesh = bpy.data.meshes.new("Island_MeadowMoss")
-    bm2.to_mesh(turf_mesh)
-    bm2.free()
-    turf_obj = bpy.data.objects.new("Island_MeadowMoss", turf_mesh)
-    bpy.context.collection.objects.link(turf_obj)
-    smooth_shade(turf_obj)
-    assign_mat(turf_obj, "Mat_MeadowMoss")
+    for j in range(len(skirt_rings) - 1):
+        r0, r1 = skirt_rings[j], skirt_rings[j + 1]
+        for i in range(segs):
+            ni = (i + 1) % segs
+            bm.faces.new((r0[i], r1[i], r1[ni], r0[ni]))
 
-    return [cliff_obj, turf_obj]
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    mesh = bpy.data.meshes.new("Island_Terrain")
+    bm.to_mesh(mesh)
+    bm.free()
+
+    obj = bpy.data.objects.new("Island_Terrain", mesh)
+    bpy.context.collection.objects.link(obj)
+    smooth_shade(obj)
+
+    # Assign Mat_MeadowMoss (slot 0) and Mat_CliffSoil (slot 1) by slope & height
+    assign_mat(obj, "Mat_MeadowMoss")
+    mat_cliff = bpy.data.materials.get("Mat_CliffSoil") or bpy.data.materials.new("Mat_CliffSoil")
+    obj.data.materials.append(mat_cliff)
+    for poly in obj.data.polygons:
+        # In Blender Z is up; steeper cliff/pond-bank faces or low underwater faces get Mat_CliffSoil
+        if poly.normal.z < 0.78 or poly.center.z < 0.42:
+            poly.material_index = 1
+        else:
+            poly.material_index = 0
+
+    return [obj]
 
 
 def _build_lighthouse_bluff():
@@ -832,91 +851,76 @@ def build_starlight_island():
     rng = random.Random(108)
     parts = []
 
-    # 1. Cliff underside + overhanging mossy turf cap
+    # 1. 5x Bigger Multi-Tier Animal Crossing Terrain + Cliff Skirt
     parts.extend(_build_island_cliff_and_turf())
 
-    # 2. 2nd-Tier NW Lighthouse Cliff Bluff + SE cobblestone steps
-    parts.extend(_build_lighthouse_bluff())
+    # 2. Cohesive Cobblestone Plaza at Town Square (-4.8, 0.0) & Winding Stepping-Stone Paths
+    plaza_ux, plaza_uz = -4.8, 0.0
+    parts.append(_make_cobble_stone("Cobble_Center", plaza_ux, plaza_uz, 1.35, 1.15, 0.25, uy_top=terrain_height_unity(plaza_ux, plaza_uz) + 0.045))
 
-    # 3. Cohesive Animal Crossing Cobblestone Plaza & 3 Connecting Stepping-Stone Paths
-    #    Plaza centered at Unity (-2.0, 0.0), sitting cleanly at Y_top = 0.625
-    plaza_ux, plaza_uz = -2.0, 0.0
-    parts.append(_make_cobble_stone("Cobble_Center", plaza_ux, plaza_uz, 1.05, 0.92, 0.25, uy_top=0.628))
+    for ring_idx, (count, r_base) in enumerate([(8, 1.35), (14, 2.55), (18, 3.65)]):
+        for i in range(count):
+            ang = 2.0 * math.pi * i / count + ring_idx * 0.14
+            r = r_base + rng.uniform(-0.08, 0.08)
+            ux = plaza_ux + r * math.cos(ang)
+            uz = plaza_uz + r * math.sin(ang)
+            sx = rng.uniform(0.76, 0.96)
+            sz = rng.uniform(0.62, 0.80)
+            parts.append(_make_cobble_stone(
+                f"Cobble_Plaza_{ring_idx}_{i}",
+                ux, uz, sx, sz, ang + rng.uniform(-0.2, 0.2),
+                uy_top=terrain_height_unity(ux, uz) + 0.042,
+            ))
 
-    for i in range(7):
-        ang = 2.0 * math.pi * i / 7.0 + 0.15
-        r = 0.90 + rng.uniform(-0.04, 0.04)
-        sx = rng.uniform(0.68, 0.82)
-        sz = rng.uniform(0.56, 0.70)
-        parts.append(_make_cobble_stone(
-            f"Cobble_Inner_{i}",
-            plaza_ux + r * math.cos(ang),
-            plaza_uz + r * math.sin(ang),
-            sx, sz, ang + rng.uniform(-0.2, 0.2),
-            uy_top=0.624 + rng.uniform(-0.004, 0.004),
-        ))
-
-    for i in range(12):
-        ang = 2.0 * math.pi * i / 12.0 + 0.08
-        r = 1.65 + rng.uniform(-0.06, 0.06)
-        sx = rng.uniform(0.66, 0.84)
-        sz = rng.uniform(0.52, 0.66)
-        parts.append(_make_cobble_stone(
-            f"Cobble_Outer_{i}",
-            plaza_ux + r * math.cos(ang),
-            plaza_uz + r * math.sin(ang),
-            sx, sz, ang + rng.uniform(-0.25, 0.25),
-            uy_top=0.622 + rng.uniform(-0.004, 0.004),
-        ))
-
-    # East Path -> Pier Entrance (Unity X = -0.15 .. +1.50, Z ~ 0.0)
-    east_stones = [
-        (-0.12,  0.22, 0.78, 0.62,  0.12),
-        (-0.05, -0.32, 0.72, 0.56, -0.18),
-        ( 0.68,  0.04, 0.88, 0.74,  0.05),
-        ( 1.38,  0.32, 0.66, 0.52,  0.22),
-        ( 1.36, -0.30, 0.68, 0.54, -0.15),
+    # Winding stepping-stone paths connecting Plaza -> Pier, Shops, Ramps, and Pond
+    path_chains = [
+        # East -> Pier Entrance
+        [(-0.9, 0.15), (-0.1, -0.15), (0.75, 0.05), (1.45, 0.28), (1.45, -0.28)],
+        # North -> Momo's Lantern Shop & NE Blossom Hill Ramp
+        [(-5.0, 4.4), (-5.3, 5.2), (-6.8, 5.0), (-8.2, 5.3), (-9.5, 5.8), (-9.5, 7.1), (-9.5, 8.4)],
+        # NW -> Lighthouse Bluff Ramp
+        [(-7.8, 2.2), (-10.0, 3.0), (-12.4, 3.6), (-14.8, 4.1), (-17.2, 4.6), (-18.6, 5.6), (-19.8, 6.8)],
+        # West -> Observatory Ridge Ramp
+        [(-8.6, -0.8), (-11.4, -1.6), (-14.2, -2.3), (-17.0, -2.8), (-19.8, -3.2), (-21.1, -3.2), (-22.4, -3.2)],
+        # South-West -> Starlight Pond & Cottages
+        [(-6.4, -3.6), (-8.0, -5.2), (-9.2, -6.8), (-11.0, -11.5), (-14.2, -12.8), (-17.8, -12.2)],
     ]
-    for idx, (ux, uz, sx, sz, rot) in enumerate(east_stones):
-        parts.append(_make_cobble_stone(f"Cobble_East_{idx}", ux, uz, sx, sz, rot, uy_top=0.624))
+    for ci, chain in enumerate(path_chains):
+        for si, (ux, uz) in enumerate(chain):
+            parts.append(_make_cobble_stone(
+                f"Cobble_Path_{ci}_{si}",
+                ux, uz, rng.uniform(0.75, 0.95), rng.uniform(0.58, 0.74),
+                rng.uniform(-0.4, 0.4),
+                uy_top=terrain_height_unity(ux, uz) + 0.042,
+            ))
 
-    # NW Path -> Lighthouse Bluff Steps (Unity (-3.2, +1.45) -> (-5.25, +3.10))
-    nw_stones = [
-        (-3.20, 1.45, 0.78, 0.60, 0.65),
-        (-3.95, 2.05, 0.74, 0.58, 0.78),
-        (-4.65, 2.65, 0.80, 0.62, 0.72),
-        (-5.25, 3.10, 0.72, 0.56, 0.82),
-    ]
-    for idx, (ux, uz, sx, sz, rot) in enumerate(nw_stones):
-        parts.append(_make_cobble_stone(f"Cobble_NW_{idx}", ux, uz, sx, sz, rot, uy_top=0.624))
-
-    # SW Path -> Pip's Observatory Front Porch (Unity (-3.55, -0.45) -> (-5.25, -0.98))
-    sw_stones = [
-        (-3.55, -0.45, 0.76, 0.58, -0.28),
-        (-4.40, -0.72, 0.78, 0.60, -0.32),
-        (-5.25, -0.98, 0.74, 0.58, -0.30),
-    ]
-    for idx, (ux, uz, sx, sz, rot) in enumerate(sw_stones):
-        parts.append(_make_cobble_stone(f"Cobble_SW_{idx}", ux, uz, sx, sz, rot, uy_top=0.624))
-
-    # 4. Natural warm stone shoreline boulders (skipping East pier opening |theta| < 0.34)
+    # 3. 36 Natural Shoreline Boulders (skipping East pier opening |theta| < 0.20)
     cx, cz = ISLAND_CENTER_UX, ISLAND_CENTER_UZ
-    for i in range(18):
-        ang = 2.0 * math.pi * i / 18.0 + 0.18
-        if abs(_angle_diff(ang, 0.0)) < 0.34:
+    for i in range(36):
+        ang = 2.0 * math.pi * i / 36.0 + 0.09
+        if abs(_angle_diff(ang, 0.0)) < 0.20:
             continue
         rx, rz = _island_radius_unity(ang)
-        dist_sc = rng.uniform(0.95, 1.01)
+        dist_sc = rng.uniform(0.96, 1.02)
         bx = cx + rx * dist_sc * math.cos(ang)
         bz = cz + rz * dist_sc * math.sin(ang)
-        by = rng.uniform(-0.32, -0.06)
-        bs = rng.uniform(0.62, 1.10)
+        by = rng.uniform(-0.32, -0.04)
+        bs = rng.uniform(0.75, 1.35)
         parts.append(_make_boulder(
             f"ShoreBoulder_{i:02d}",
             loc_unity=(bx, by, bz),
             scale=(bs * rng.uniform(0.9, 1.25), bs * rng.uniform(0.85, 1.15), bs * rng.uniform(0.68, 0.92)),
             seed=200 + i,
         ))
+
+    # 4. 8 Pond-Rim Boulders around Starlight Pond (-14.2, -8.2)
+    for i in range(8):
+        ang = 2.0 * math.pi * i / 8.0 + 0.25
+        bx = -14.2 + 5.05 * math.cos(ang)
+        bz = -8.2 + 4.05 * math.sin(ang)
+        by = terrain_height_unity(bx, bz) - 0.12
+        bs = rng.uniform(0.45, 0.72)
+        parts.append(_make_boulder(f"PondBoulder_{i:02d}", loc_unity=(bx, by, bz), scale=(bs, bs * 0.9, bs * 0.75), seed=400 + i))
 
     # 2 clean pier abutment boulders framing the pier entrance
     parts.append(_make_boulder("PierAbutment_N", loc_unity=(2.35, -0.08,  2.45), scale=(0.88, 0.76, 0.68), seed=301))

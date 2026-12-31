@@ -344,8 +344,8 @@ namespace StarFishing.Editor
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogColor = new Color(0.60f, 0.40f, 0.78f, 1f);
-            RenderSettings.fogStartDistance = 32f;
-            RenderSettings.fogEndDistance = 95f;
+            RenderSettings.fogStartDistance = 58f;
+            RenderSettings.fogEndDistance = 175f;
 
             GameObject sunGo = new GameObject("TwilightMoonLight");
             sunGo.transform.rotation = Quaternion.Euler(44f, -38f, 0f);
@@ -372,7 +372,7 @@ namespace StarFishing.Editor
             matWater.SetTexture("_BumpMap", LoadTex("tex_water_normal.png"));
             EditorUtility.SetDirty(matWater);
 
-            GameObject waterGo = InstantiateModel("Env_WaterPlane.fbx", "StarryWater3D", null, new Vector3(12f, 0f, 0f), Vector3.zero, Vector3.one);
+            GameObject waterGo = InstantiateModel("Env_WaterPlane.fbx", "StarryWater3D", null, new Vector3(-8f, 0f, 0f), Vector3.zero, new Vector3(2.8f, 1f, 2.8f));
             if (waterGo != null)
             {
                 foreach (var r in waterGo.GetComponentsInChildren<Renderer>())
@@ -489,7 +489,7 @@ namespace StarFishing.Editor
             Camera cam = camGo.AddComponent<Camera>();
             cam.fieldOfView = 42f;
             cam.nearClipPlane = 0.2f;
-            cam.farClipPlane = 180f;
+            cam.farClipPlane = 260f;
             camGo.AddComponent<AudioListener>();
             UniversalAdditionalCameraData urpCam = camGo.AddComponent<UniversalAdditionalCameraData>();
             urpCam.renderPostProcessing = true;
@@ -526,6 +526,46 @@ namespace StarFishing.Editor
             public List<Transform> starFish = new List<Transform>();
         }
 
+        private static float SmoothStep(float edge0, float edge1, float x)
+        {
+            float t = Mathf.Abs(edge1 - edge0) > 1e-6f ? Mathf.Clamp01((x - edge0) / (edge1 - edge0)) : 0f;
+            return t * t * (3f - 2f * t);
+        }
+
+        private static float HillWithRamp(float ux, float uz, float cx, float cz, float rFlat, float rOuter, float height,
+            float rx0, float rz0, float rx1, float rz1, float rampHalfW)
+        {
+            float d = Mathf.Sqrt((ux - cx) * (ux - cx) + (uz - cz) * (uz - cz));
+            float hillT = 1f - SmoothStep(rFlat, rOuter, d);
+            float vx = rx1 - rx0, vz = rz1 - rz0;
+            float wx = ux - rx0, wz = uz - rz0;
+            float len2 = vx * vx + vz * vz;
+            float segT = len2 > 1e-6f ? Mathf.Clamp01((wx * vx + wz * vz) / len2) : 0f;
+            float px = rx0 + segT * vx, pz = rz0 + segT * vz;
+            float dSeg = Mathf.Sqrt((ux - px) * (ux - px) + (uz - pz) * (uz - pz));
+            float rampMask = 1f - SmoothStep(rampHalfW * 0.55f, rampHalfW, dSeg);
+            float rampH = SmoothStep(0f, 1f, segT) * height;
+            return Mathf.Max(hillT * height, rampMask * rampH);
+        }
+
+        private static float GetTerrainHeightUnity(float ux, float uz)
+        {
+            float h = 0.58f;
+            float h1 = HillWithRamp(ux, uz, -22.5f, 9.5f, 5.2f, 7.8f, 1.47f, -17.8f, 4.8f, -19.8f, 6.8f, 1.9f);
+            float h2 = HillWithRamp(ux, uz, -9.5f, 11.8f, 4.2f, 6.6f, 1.27f, -9.5f, 5.8f, -9.5f, 8.4f, 1.8f);
+            float h3 = HillWithRamp(ux, uz, -26.5f, -3.2f, 4.8f, 7.4f, 0.87f, -19.8f, -3.2f, -22.4f, -3.2f, 1.9f);
+            h += Mathf.Max(h1, Mathf.Max(h2, h3));
+
+            float pdx = (ux - (-14.2f)) / 4.9f;
+            float pdz = (uz - (-8.2f)) / 3.9f;
+            float pd = Mathf.Sqrt(pdx * pdx + pdz * pdz);
+            if (pd < 1.08f)
+            {
+                h -= (1f - SmoothStep(0.80f, 1.08f, pd)) * 1.23f;
+            }
+            return h;
+        }
+
         private static Vector2 GetIslandRadiusUnity(float theta)
         {
             float wobble =
@@ -536,8 +576,8 @@ namespace StarFishing.Editor
             float dNw = Mathf.DeltaAngle(theta * Mathf.Rad2Deg, 2.30f * Mathf.Rad2Deg) * Mathf.Deg2Rad;
             float nwBump = 1.0f + 0.10f * Mathf.Exp(-(dNw * dNw) / 0.42f);
             float dEast = Mathf.DeltaAngle(theta * Mathf.Rad2Deg, 0f) * Mathf.Deg2Rad;
-            float eastFactor = 1.0f - 0.175f * Mathf.Exp(-(dEast * dEast) / 0.30f);
-            return new Vector2(8.6f * wobble * nwBump * eastFactor, 8.0f * wobble * nwBump);
+            float eastFactor = 1.0f - 0.195f * Mathf.Exp(-(dEast * dEast) / 0.28f);
+            return new Vector2(20.5f * wobble * nwBump * eastFactor, 18.8f * wobble * nwBump);
         }
 
         private static DioramaRefs BuildSculptedDioramaWorld(Transform parent, Dictionary<string, Material> mats)
@@ -575,30 +615,48 @@ namespace StarFishing.Editor
             postLight.range = 12.0f;
             refs.pierLanternLight = postLight;
 
-            // Organic Perimeter Guard Colliders along 0.90 * GetIslandRadiusUnity(theta) (skipping East pier opening)
-            const float islandCx = -4.8f;
-            const float islandCz = 0.2f;
-            const int wallSegs = 24;
+            // Organic Perimeter Guard Colliders along 0.93 * GetIslandRadiusUnity(theta) (skipping East pier opening)
+            const float islandCx = -15.5f;
+            const float islandCz = 0.0f;
+            const int wallSegs = 40;
             for (int i = 0; i < wallSegs; i++)
             {
                 float a0 = (2.0f * Mathf.PI * i) / wallSegs;
                 float a1 = (2.0f * Mathf.PI * (i + 1)) / wallSegs;
-                float aMid = 0.5f * (a0 + a1);
-                Vector2 r0 = GetIslandRadiusUnity(a0) * 0.90f;
-                Vector2 r1 = GetIslandRadiusUnity(a1) * 0.90f;
+                Vector2 r0 = GetIslandRadiusUnity(a0) * 0.93f;
+                Vector2 r1 = GetIslandRadiusUnity(a1) * 0.93f;
                 Vector3 p0 = new Vector3(islandCx + r0.x * Mathf.Cos(a0), 1.8f, islandCz + r0.y * Mathf.Sin(a0));
                 Vector3 p1 = new Vector3(islandCx + r1.x * Mathf.Cos(a1), 1.8f, islandCz + r1.y * Mathf.Sin(a1));
                 Vector3 mid = 0.5f * (p0 + p1);
-                if (mid.x > 0.5f && Mathf.Abs(mid.z) < 2.0f) continue;
+                if (mid.x > 0.2f && Mathf.Abs(mid.z) < 2.2f) continue;
 
-                float segLen = Vector3.Distance(p0, p1) + 0.25f;
+                float segLen = Vector3.Distance(p0, p1) + 0.35f;
                 float yaw = Mathf.Atan2(p1.x - p0.x, p1.z - p0.z) * Mathf.Rad2Deg;
                 GameObject wall = new GameObject($"Wall_Coast_{i:00}");
                 wall.transform.SetParent(parent, false);
                 wall.transform.position = mid;
                 wall.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
                 BoxCollider bc = wall.AddComponent<BoxCollider>();
-                bc.size = new Vector3(0.45f, 3.0f, segLen);
+                bc.size = new Vector3(0.55f, 3.6f, segLen);
+            }
+
+            // Starlight Pond Rim Guard Colliders (-14.2, -8.2)
+            const int pondSegs = 16;
+            for (int i = 0; i < pondSegs; i++)
+            {
+                float a0 = (2.0f * Mathf.PI * i) / pondSegs;
+                float a1 = (2.0f * Mathf.PI * (i + 1)) / pondSegs;
+                Vector3 p0 = new Vector3(-14.2f + 4.65f * Mathf.Cos(a0), 1.1f, -8.2f + 3.7f * Mathf.Sin(a0));
+                Vector3 p1 = new Vector3(-14.2f + 4.65f * Mathf.Cos(a1), 1.1f, -8.2f + 3.7f * Mathf.Sin(a1));
+                Vector3 mid = 0.5f * (p0 + p1);
+                float segLen = Vector3.Distance(p0, p1) + 0.2f;
+                float yaw = Mathf.Atan2(p1.x - p0.x, p1.z - p0.z) * Mathf.Rad2Deg;
+                GameObject wall = new GameObject($"Wall_Pond_{i:00}");
+                wall.transform.SetParent(parent, false);
+                wall.transform.position = mid;
+                wall.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+                BoxCollider bc = wall.AddComponent<BoxCollider>();
+                bc.size = new Vector3(0.45f, 2.2f, segLen);
             }
 
             // Pier Guard Colliders
@@ -606,8 +664,8 @@ namespace StarFishing.Editor
             CreateInvisibleWall(parent, "Wall_PierSouth", new Vector3(6.25f, 1.8f, -2.10f), new Vector3(9.4f, 3.0f, 0.4f));
             CreateInvisibleWall(parent, "Wall_PierTip", new Vector3(10.95f, 1.8f, 0f), new Vector3(0.4f, 3.0f, 4.4f));
 
-            // 3. Sculpted Starlight Lighthouse on 2nd-Tier NW Bluff + Rotating Volumetric Beacon Beam!
-            GameObject lh = InstantiateModel("Prop_Lighthouse.fbx", "StarlightLighthouse", parent, new Vector3(-7.0f, 1.30f, 4.4f), new Vector3(0f, 135f, 0f), Vector3.one);
+            // 3. Sculpted Starlight Lighthouse on NW Bluff (-23.2, 2.05, 10.2) + Rotating Beacon Beam
+            GameObject lh = InstantiateModel("Prop_Lighthouse.fbx", "StarlightLighthouse", parent, new Vector3(-23.2f, GetTerrainHeightUnity(-23.2f, 10.2f), 10.2f), new Vector3(0f, 135f, 0f), Vector3.one);
             ApplyMaterialMap(lh, mats);
             if (lh != null)
             {
@@ -636,8 +694,8 @@ namespace StarFishing.Editor
                 refs.lighthouseBeamPivot = beamPivot.transform;
             }
 
-            // 4. Pip's Sculpted Cozy Observatory Dome (West Garden, facing ESE onto SW path)
-            GameObject obs = InstantiateModel("Prop_Observatory.fbx", "PipsObservatory", parent, new Vector3(-7.6f, 0.56f, -1.4f), new Vector3(0f, 112f, 0f), Vector3.one);
+            // 4. Pip's Sculpted Cozy Observatory Dome on West Ridge (-27.2, 1.45, -3.0)
+            GameObject obs = InstantiateModel("Prop_Observatory.fbx", "PipsObservatory", parent, new Vector3(-27.2f, GetTerrainHeightUnity(-27.2f, -3.0f), -3.0f), new Vector3(0f, 95f, 0f), Vector3.one);
             ApplyMaterialMap(obs, mats);
             if (obs != null)
             {
@@ -670,7 +728,7 @@ namespace StarFishing.Editor
             }
 
             // 4b. Momo's Lantern Shop (North Plaza)
-            GameObject momoShop = InstantiateModel("Prop_MomosShop.fbx", "MomosLanternShop", parent, new Vector3(-3.1f, 0.56f, 3.65f), new Vector3(0f, 165f, 0f), Vector3.one);
+            GameObject momoShop = InstantiateModel("Prop_MomosShop.fbx", "MomosLanternShop", parent, new Vector3(-5.4f, GetTerrainHeightUnity(-5.4f, 5.6f), 5.6f), new Vector3(0f, 172f, 0f), Vector3.one);
             ApplyMaterialMap(momoShop, mats);
             if (momoShop != null)
             {
@@ -702,7 +760,7 @@ namespace StarFishing.Editor
             }
 
             // 4c. Pier Quest Board
-            GameObject questBoard = InstantiateModel("Prop_QuestBoard.fbx", "PierQuestBoard", parent, new Vector3(0.45f, 0.58f, 1.95f), new Vector3(0f, 205f, 0f), Vector3.one);
+            GameObject questBoard = InstantiateModel("Prop_QuestBoard.fbx", "PierQuestBoard", parent, new Vector3(0.2f, GetTerrainHeightUnity(0.2f, 2.6f), 2.6f), new Vector3(0f, 205f, 0f), Vector3.one);
             ApplyMaterialMap(questBoard, mats);
             if (questBoard != null)
             {
@@ -733,8 +791,8 @@ namespace StarFishing.Editor
                 CreateFramedBuildingSign(questBoard.transform, "NIGHTLY REQUESTS", "", new Vector3(0f, 1.62f, 0.19f), new Vector2(260f, 56f), MintTeal);
             }
 
-            // 4d. Star-Jar Display Case (beside Pip's Observatory, facing SE toward plaza)
-            GameObject jarCase = InstantiateModel("Prop_StarJarCase.fbx", "StarJarDisplayCase", parent, new Vector3(-5.3f, 0.58f, -2.55f), new Vector3(0f, 145f, 0f), Vector3.one);
+            // 4d. Star-Jar Display Case (beside Pip's Observatory on West Ridge)
+            GameObject jarCase = InstantiateModel("Prop_StarJarCase.fbx", "StarJarDisplayCase", parent, new Vector3(-23.6f, GetTerrainHeightUnity(-23.6f, -5.8f), -5.8f), new Vector3(0f, 125f, 0f), Vector3.one);
             ApplyMaterialMap(jarCase, mats);
             if (jarCase != null)
             {
@@ -766,7 +824,7 @@ namespace StarFishing.Editor
             }
 
             // 4e. Town Signpost
-            GameObject signpost = InstantiateModel("Prop_Signpost.fbx", "TownSignpost", parent, new Vector3(-3.1f, 0.58f, -0.35f), new Vector3(0f, 18f, 0f), Vector3.one);
+            GameObject signpost = InstantiateModel("Prop_Signpost.fbx", "TownSignpost", parent, new Vector3(-2.2f, GetTerrainHeightUnity(-2.2f, -1.8f), -1.8f), new Vector3(0f, 18f, 0f), Vector3.one);
             ApplyMaterialMap(signpost, mats);
             if (signpost != null)
             {
@@ -789,7 +847,7 @@ namespace StarFishing.Editor
             }
 
             // 4f. Lighthouse Brass Plaque
-            GameObject plaque = InstantiateModel("Prop_BrassPlaque.fbx", "LighthouseBrassPlaque", parent, new Vector3(-5.2f, 0.92f, 2.85f), new Vector3(0f, 140f, 0f), Vector3.one);
+            GameObject plaque = InstantiateModel("Prop_BrassPlaque.fbx", "LighthouseBrassPlaque", parent, new Vector3(-19.8f, GetTerrainHeightUnity(-19.8f, 7.8f), 7.8f), new Vector3(0f, 138f, 0f), Vector3.one);
             ApplyMaterialMap(plaque, mats);
             if (plaque != null)
             {
@@ -810,23 +868,173 @@ namespace StarFishing.Editor
                     new Vector3(0f, 1.45f, 0f));
             }
 
-            // 4g. Stylized Water Bubble Spots (out in the water, off the pier)
+            // 4g. Stylized Water Bubble Spots (out in the ocean + Starlight Pond)
             Material bubbleMat = CreateShaderMaterial("Mat_WaterBubbles", "StarFishing/CozyWaterBubbles");
             CreateWaterBubbleSpot(parent, "WaterBubbles_PierTip", new Vector3(12.6f, 0.04f, 0.0f), bubbleMat);
             CreateWaterBubbleSpot(parent, "WaterBubbles_SouthPier", new Vector3(5.8f, 0.04f, -3.6f), bubbleMat);
             CreateWaterBubbleSpot(parent, "WaterBubbles_NorthPier", new Vector3(7.4f, 0.04f, 3.6f), bubbleMat);
+            CreateWaterBubbleSpot(parent, "WaterBubbles_Pond", new Vector3(-14.2f, 0.04f, -8.2f), bubbleMat);
+            CreateWaterBubbleSpot(parent, "WaterBubbles_SouthCove", new Vector3(-6.0f, 0.04f, -20.5f), bubbleMat);
 
-            // 5. Lush Pink Star-Blossom Trees (framing North/West/SW without blocking camera sightlines)
-            var blossomSpecs = new (string name, Vector3 pos, float rotY, float scale)[]
+            // 4h. Town Square Fountain & Cozy Filler Buildings
+            GameObject fountain = InstantiateModel("Prop_StoneFountain.fbx", "TownSquareFountain", parent, new Vector3(-5.2f, GetTerrainHeightUnity(-5.2f, 0.2f), 0.2f), Vector3.zero, Vector3.one);
+            ApplyMaterialMap(fountain, mats);
+            if (fountain != null)
             {
-                ("StarBlossomTree_NE", new Vector3(-0.4f, 0.58f, 4.3f), 25f, 1.08f),
-                ("StarBlossomTree_N",  new Vector3(-3.6f, 0.58f, 5.9f), 85f, 0.96f),
-                ("StarBlossomTree_NW", new Vector3(-10.8f, 0.58f, 2.3f), -40f, 1.02f),
-                ("StarBlossomTree_SW", new Vector3(-5.2f, 0.58f, -4.7f), 140f, 0.94f),
+                CapsuleCollider fc = fountain.AddComponent<CapsuleCollider>();
+                fc.center = new Vector3(0f, 0.8f, 0f);
+                fc.radius = 1.22f;
+                fc.height = 1.8f;
+            }
+
+            var cottageSpecs = new (string name, float x, float z, float rotY)[]
+            {
+                ("Cottage_SWMeadow", -22.5f, -11.8f, 42f),
+                ("Cottage_NWGarden", -15.8f, 3.8f, 155f),
+                ("Cottage_SECove", -6.2f, -11.6f, 15f),
+            };
+            foreach (var cs in cottageSpecs)
+            {
+                GameObject cot = InstantiateModel("Prop_CozyCottage.fbx", cs.name, parent, new Vector3(cs.x, GetTerrainHeightUnity(cs.x, cs.z), cs.z), new Vector3(0f, cs.rotY, 0f), Vector3.one);
+                ApplyMaterialMap(cot, mats);
+                if (cot != null)
+                {
+                    BoxCollider bc = cot.AddComponent<BoxCollider>();
+                    bc.center = new Vector3(0f, 1.5f, 0f);
+                    bc.size = new Vector3(3.2f, 3.0f, 2.8f);
+                    GameObject cl = new GameObject("CottageLight");
+                    cl.transform.SetParent(cot.transform, false);
+                    cl.transform.localPosition = new Vector3(0.5f, 1.4f, 1.6f);
+                    Light l = cl.AddComponent<Light>();
+                    l.type = LightType.Point;
+                    l.color = WarmAmber;
+                    l.intensity = 2.6f;
+                    l.range = 6.5f;
+                }
+            }
+
+            GameObject boathouse = InstantiateModel("Prop_BoathouseShed.fbx", "BoathouseShed", parent, new Vector3(-1.8f, GetTerrainHeightUnity(-1.8f, -6.2f), -6.2f), new Vector3(0f, 65f, 0f), Vector3.one);
+            ApplyMaterialMap(boathouse, mats);
+            if (boathouse != null)
+            {
+                BoxCollider bc = boathouse.AddComponent<BoxCollider>();
+                bc.center = new Vector3(0f, 1.3f, 0f);
+                bc.size = new Vector3(3.0f, 2.6f, 2.4f);
+            }
+
+            GameObject gazebo = InstantiateModel("Prop_Gazebo.fbx", "HilltopGazebo", parent, new Vector3(-9.5f, GetTerrainHeightUnity(-9.5f, 12.2f), 12.2f), new Vector3(0f, 180f, 0f), Vector3.one);
+            ApplyMaterialMap(gazebo, mats);
+            if (gazebo != null)
+            {
+                GameObject gl = new GameObject("GazeboLight");
+                gl.transform.SetParent(gazebo.transform, false);
+                gl.transform.localPosition = new Vector3(0f, 2.0f, 0f);
+                Light l = gl.AddComponent<Light>();
+                l.type = LightType.Point;
+                l.color = WarmAmber;
+                l.intensity = 3.6f;
+                l.range = 8.0f;
+            }
+
+            // 4i. Village Lantern Posts, Flowering Bushes, Boulder Clusters, Fences & Lily Pads
+            var lanternCoords = new (float x, float z, float rotY)[]
+            {
+                (-1.2f, 1.8f, 0f), (-8.5f, 1.5f, 45f), (-13.5f, 4.2f, 20f),
+                (-18.2f, 5.2f, -35f), (-9.5f, 7.0f, 90f), (-19.5f, -2.5f, 0f),
+                (-8.8f, -5.8f, -45f), (-17.5f, -11.5f, 30f), (-4.5f, -9.2f, 15f),
+            };
+            for (int i = 0; i < lanternCoords.Length; i++)
+            {
+                var lc = lanternCoords[i];
+                GameObject lp = InstantiateModel("Prop_LanternPost.fbx", $"LanternPost_{i}", parent, new Vector3(lc.x, GetTerrainHeightUnity(lc.x, lc.z), lc.z), new Vector3(0f, lc.rotY, 0f), Vector3.one);
+                ApplyMaterialMap(lp, mats);
+                if (lp != null)
+                {
+                    CapsuleCollider cc = lp.AddComponent<CapsuleCollider>();
+                    cc.center = new Vector3(0f, 1.1f, 0f);
+                    cc.radius = 0.22f;
+                    cc.height = 2.2f;
+                    GameObject lgo = new GameObject("PostLight");
+                    lgo.transform.SetParent(lp.transform, false);
+                    lgo.transform.localPosition = new Vector3(0.4f, 1.97f, 0f);
+                    Light l = lgo.AddComponent<Light>();
+                    l.type = LightType.Point;
+                    l.color = WarmAmber;
+                    l.intensity = 2.8f;
+                    l.range = 7.0f;
+                }
+            }
+
+            Vector2[] bushCoords =
+            {
+                new Vector2(-7.8f, 5.8f), new Vector2(-3.2f, 5.8f), new Vector2(-13.2f, 3.8f),
+                new Vector2(-17.8f, 3.4f), new Vector2(-20.4f, -11.2f), new Vector2(-24.4f, -10.8f),
+                new Vector2(-4.2f, -11.2f), new Vector2(-8.2f, -11.8f), new Vector2(-11.2f, -4.8f),
+                new Vector2(-17.6f, -6.2f), new Vector2(-12.2f, 11.4f), new Vector2(-6.8f, 11.8f),
+                new Vector2(-24.8f, -0.8f), new Vector2(-24.5f, -5.8f),
+            };
+            for (int i = 0; i < bushCoords.Length; i++)
+            {
+                var bc = bushCoords[i];
+                GameObject b = InstantiateModel("Prop_FloweringBush.fbx", $"FloweringBush_{i}", parent, new Vector3(bc.x, GetTerrainHeightUnity(bc.x, bc.y), bc.y), new Vector3(0f, i * 42f, 0f), Vector3.one * (0.9f + (i % 3) * 0.12f));
+                ApplyMaterialMap(b, mats);
+            }
+
+            Vector2[] boulderCoords =
+            {
+                new Vector2(-19.2f, 12.2f), new Vector2(-25.8f, 7.6f), new Vector2(-7.2f, 13.8f),
+                new Vector2(-28.8f, -5.8f), new Vector2(-20.2f, -7.8f), new Vector2(-10.5f, -9.8f),
+                new Vector2(-15.5f, -13.2f), new Vector2(-2.8f, -9.8f), new Vector2(-12.5f, 1.5f),
+                new Vector2(-24.5f, 2.2f),
+            };
+            for (int i = 0; i < boulderCoords.Length; i++)
+            {
+                var rc = boulderCoords[i];
+                GameObject r = InstantiateModel("Prop_BoulderCluster.fbx", $"BoulderCluster_{i}", parent, new Vector3(rc.x, GetTerrainHeightUnity(rc.x, rc.y), rc.y), new Vector3(0f, i * 55f, 0f), Vector3.one * (0.85f + (i % 3) * 0.15f));
+                ApplyMaterialMap(r, mats);
+                if (r != null) r.AddComponent<SphereCollider>().radius = 0.75f;
+            }
+
+            var fenceCoords = new (float x, float z, float rotY)[]
+            {
+                (-20.6f, -13.6f, 42f), (-24.4f, -10.2f, 42f), (-13.8f, 5.4f, 155f),
+                (-17.8f, 5.6f, 155f), (-4.2f, -13.2f, 15f), (-8.2f, -13.2f, 15f),
+            };
+            for (int i = 0; i < fenceCoords.Length; i++)
+            {
+                var fc = fenceCoords[i];
+                GameObject f = InstantiateModel("Prop_WoodFence.fbx", $"WoodFence_{i}", parent, new Vector3(fc.x, GetTerrainHeightUnity(fc.x, fc.z), fc.z), new Vector3(0f, fc.rotY, 0f), Vector3.one);
+                ApplyMaterialMap(f, mats);
+            }
+
+            Vector2[] lilyCoords = { new Vector2(-15.6f, -7.4f), new Vector2(-12.8f, -8.8f), new Vector2(-14.4f, -9.6f) };
+            for (int i = 0; i < lilyCoords.Length; i++)
+            {
+                GameObject lp = InstantiateModel("Prop_LilyPadCluster.fbx", $"LilyPadCluster_{i}", parent, new Vector3(lilyCoords[i].x, 0.03f, lilyCoords[i].y), new Vector3(0f, i * 75f, 0f), Vector3.one);
+                ApplyMaterialMap(lp, mats);
+            }
+
+            // 5. Lush Pink Star-Blossom Trees (14 across the island groves)
+            var blossomSpecs = new (string name, float x, float z, float rotY, float scale)[]
+            {
+                ("StarBlossom_01", -1.2f, 6.2f, 25f, 1.08f),
+                ("StarBlossom_02", -5.8f, 10.6f, 85f, 1.02f),
+                ("StarBlossom_03", -13.2f, 13.8f, -40f, 1.05f),
+                ("StarBlossom_04", -9.5f, 15.6f, 140f, 0.96f),
+                ("StarBlossom_05", -16.8f, 11.2f, 55f, 1.04f),
+                ("StarBlossom_06", -26.5f, 13.2f, 15f, 1.08f),
+                ("StarBlossom_07", -30.5f, 4.8f, 110f, 0.98f),
+                ("StarBlossom_08", -28.8f, -8.8f, 200f, 1.02f),
+                ("StarBlossom_09", -24.5f, -15.2f, 70f, 0.96f),
+                ("StarBlossom_10", -17.5f, -15.8f, 130f, 1.05f),
+                ("StarBlossom_11", -9.8f, -14.8f, 35f, 1.00f),
+                ("StarBlossom_12", -2.8f, -13.2f, 170f, 0.94f),
+                ("StarBlossom_13", -11.2f, -3.5f, 95f, 0.92f),
+                ("StarBlossom_14", -1.8f, 10.2f, 250f, 1.02f),
             };
             foreach (var b in blossomSpecs)
             {
-                GameObject t = InstantiateModel("Prop_BlossomTree.fbx", b.name, parent, b.pos, new Vector3(0f, b.rotY, 0f), Vector3.one * b.scale);
+                GameObject t = InstantiateModel("Prop_BlossomTree.fbx", b.name, parent, new Vector3(b.x, GetTerrainHeightUnity(b.x, b.z), b.z), new Vector3(0f, b.rotY, 0f), Vector3.one * b.scale);
                 ApplyMaterialMap(t, mats);
                 if (t != null)
                 {
@@ -837,22 +1045,33 @@ namespace StarFishing.Editor
                 }
             }
 
-            // 6. Plump Scalloped Pine Trees (West & North evergreen woodland backdrop)
+            // 6. Plump Scalloped Pine Trees (16 across woodland groves)
             var pineMats = new Dictionary<string, Material>(mats)
             {
                 ["Mat_MeadowMoss"] = mats["Mat_PineMoss"]
             };
-            var pineSpecs = new (string name, Vector3 pos, float rotY, float scale)[]
+            var pineSpecs = new (string name, float x, float z, float rotY, float scale)[]
             {
-                ("PineTree_W1", new Vector3(-11.4f, 0.58f, 0.1f), 15f, 1.12f),
-                ("PineTree_W2", new Vector3(-10.9f, 0.58f, -3.1f), 85f, 1.00f),
-                ("PineTree_NW", new Vector3(-10.3f, 0.58f, 5.1f), 190f, 1.05f),
-                ("PineTree_N",  new Vector3(-5.3f, 0.58f, 6.5f), 210f, 0.92f),
-                ("PineTree_S",  new Vector3(-8.3f, 0.58f, -5.1f), 45f, 0.90f),
+                ("PineTree_01", -27.2f, 9.8f, 15f, 1.12f),
+                ("PineTree_02", -24.8f, 14.5f, 85f, 1.04f),
+                ("PineTree_03", -20.2f, 14.8f, 190f, 1.08f),
+                ("PineTree_04", -32.2f, -1.2f, 210f, 1.05f),
+                ("PineTree_05", -31.8f, -5.8f, 45f, 0.98f),
+                ("PineTree_06", -27.5f, -12.4f, 120f, 1.10f),
+                ("PineTree_07", -21.2f, -16.5f, 30f, 0.96f),
+                ("PineTree_08", -13.2f, -16.2f, 160f, 1.04f),
+                ("PineTree_09", -6.2f, -15.8f, 240f, 0.95f),
+                ("PineTree_10", -0.8f, -9.8f, 75f, 1.02f),
+                ("PineTree_11", -0.6f, 6.8f, 115f, 0.96f),
+                ("PineTree_12", -6.2f, 15.2f, 185f, 1.06f),
+                ("PineTree_13", -12.8f, 9.2f, 50f, 0.94f),
+                ("PineTree_14", -18.5f, 1.2f, 220f, 1.00f),
+                ("PineTree_15", -21.8f, -0.5f, 10f, 0.95f),
+                ("PineTree_16", -15.2f, -1.5f, 145f, 0.92f),
             };
             foreach (var p in pineSpecs)
             {
-                GameObject t = InstantiateModel("Prop_PineTree.fbx", p.name, parent, p.pos, new Vector3(0f, p.rotY, 0f), Vector3.one * p.scale);
+                GameObject t = InstantiateModel("Prop_PineTree.fbx", p.name, parent, new Vector3(p.x, GetTerrainHeightUnity(p.x, p.z), p.z), new Vector3(0f, p.rotY, 0f), Vector3.one * p.scale);
                 ApplyMaterialMap(t, pineMats);
                 if (t != null)
                 {
@@ -863,60 +1082,85 @@ namespace StarFishing.Editor
                 }
             }
 
-            // 7. Cozy Props (Mossy Stump, Pier Overlook Bench)
-            GameObject stump = InstantiateModel("Prop_MossyStump.fbx", "MossyStump", parent, new Vector3(-0.35f, 0.58f, -2.75f), new Vector3(0f, 35f, 0f), Vector3.one * 1.05f);
-            ApplyMaterialMap(stump, mats);
-            if (stump != null) stump.AddComponent<SphereCollider>().radius = 0.5f;
-
-            GameObject bench = InstantiateModel("Prop_WoodBench.fbx", "PierBench", parent, new Vector3(-0.35f, 0.58f, 3.65f), new Vector3(0f, 172f, 0f), Vector3.one);
-            ApplyMaterialMap(bench, mats);
-            if (bench != null)
+            // 7. Cozy Props (4 Mossy Stumps, 4 Wooden Benches)
+            var stumpCoords = new (float x, float z, float rotY)[]
             {
-                BoxCollider bc = bench.AddComponent<BoxCollider>();
-                bc.center = new Vector3(0f, 0.45f, 0f);
-                bc.size = new Vector3(1.65f, 0.9f, 0.7f);
+                (-1.2f, -3.6f, 35f), (-11.2f, 2.8f, 110f), (-18.5f, -9.2f, 210f), (-7.2f, 11.2f, 65f)
+            };
+            for (int i = 0; i < stumpCoords.Length; i++)
+            {
+                var sc = stumpCoords[i];
+                GameObject stump = InstantiateModel("Prop_MossyStump.fbx", $"MossyStump_{i}", parent, new Vector3(sc.x, GetTerrainHeightUnity(sc.x, sc.z), sc.z), new Vector3(0f, sc.rotY, 0f), Vector3.one * 1.05f);
+                ApplyMaterialMap(stump, mats);
+                if (stump != null) stump.AddComponent<SphereCollider>().radius = 0.5f;
             }
 
-            // 8. Scattered 3D Daisy Clusters & Wind-Swaying Grass Tufts (verified inside island turf!)
-            Vector3[] daisySpots =
+            var benchCoords = new (float x, float z, float rotY)[]
             {
-                new Vector3(-0.9f, 0.59f, 2.2f), new Vector3(-2.6f, 0.59f, 3.6f),
-                new Vector3(-3.8f, 0.59f, -2.4f), new Vector3(0.4f, 0.59f, -2.2f),
-                new Vector3(-4.5f, 0.59f, 1.4f), new Vector3(-6.2f, 0.59f, -3.6f),
-                new Vector3(-9.5f, 0.59f, 1.5f), new Vector3(-1.6f, 0.59f, -3.8f),
-                new Vector3(0.6f, 0.59f, 3.2f), new Vector3(-4.2f, 0.59f, 4.8f),
+                (-0.4f, 4.2f, 172f), (-20.4f, 9.8f, 145f), (-10.2f, -6.2f, 35f), (-14.2f, 2.4f, 165f)
+            };
+            for (int i = 0; i < benchCoords.Length; i++)
+            {
+                var bc = benchCoords[i];
+                GameObject bench = InstantiateModel("Prop_WoodBench.fbx", $"PierBench_{i}", parent, new Vector3(bc.x, GetTerrainHeightUnity(bc.x, bc.z), bc.z), new Vector3(0f, bc.rotY, 0f), Vector3.one);
+                ApplyMaterialMap(bench, mats);
+                if (bench != null)
+                {
+                    BoxCollider col = bench.AddComponent<BoxCollider>();
+                    col.center = new Vector3(0f, 0.45f, 0f);
+                    col.size = new Vector3(1.65f, 0.9f, 0.7f);
+                }
+            }
+
+            // 8. Scattered 3D Daisy Clusters (22) & Wind-Swaying Grass Tufts (32)
+            Vector2[] daisySpots =
+            {
+                new Vector2(-1.4f, 2.8f), new Vector2(-3.6f, 4.2f), new Vector2(-7.8f, -2.4f), new Vector2(-0.8f, -2.8f),
+                new Vector2(-10.5f, 1.4f), new Vector2(-12.2f, -3.6f), new Vector2(-16.5f, 1.5f), new Vector2(-5.6f, -5.8f),
+                new Vector2(-8.6f, 8.2f), new Vector2(-11.2f, 13.8f), new Vector2(-21.2f, 11.8f), new Vector2(-25.2f, 6.8f),
+                new Vector2(-25.8f, -1.2f), new Vector2(-28.2f, -4.8f), new Vector2(-20.4f, -9.8f), new Vector2(-23.8f, -13.2f),
+                new Vector2(-16.2f, -13.8f), new Vector2(-11.8f, -12.8f), new Vector2(-4.2f, -13.8f), new Vector2(-2.2f, -8.2f),
+                new Vector2(-14.2f, 6.4f), new Vector2(-17.8f, 8.2f),
             };
             for (int i = 0; i < daisySpots.Length; i++)
             {
-                GameObject d = InstantiateModel("Prop_DaisyCluster.fbx", $"DaisyCluster_{i}", parent, daisySpots[i], new Vector3(0f, i * 47f, 0f), Vector3.one * (0.95f + (i % 3) * 0.15f));
+                var ds = daisySpots[i];
+                GameObject d = InstantiateModel("Prop_DaisyCluster.fbx", $"DaisyCluster_{i}", parent, new Vector3(ds.x, GetTerrainHeightUnity(ds.x, ds.y) + 0.01f, ds.y), new Vector3(0f, i * 47f, 0f), Vector3.one * (0.95f + (i % 3) * 0.15f));
                 ApplyMaterialMap(d, mats);
             }
 
             var tuftMats = new Dictionary<string, Material>(mats) { ["Mat_MeadowMoss"] = mats["Mat_GrassWind"] };
-            Vector3[] tuftSpots =
+            Vector2[] tuftSpots =
             {
-                new Vector3(-0.3f, 0.58f, 2.8f), new Vector3(-2.9f, 0.58f, 3.1f), new Vector3(-4.2f, 0.58f, 4.1f),
-                new Vector3(-9.8f, 0.58f, 3.2f), new Vector3(-10.2f, 0.58f, -1.0f), new Vector3(-6.8f, 0.58f, -4.2f),
-                new Vector3(-2.6f, 0.58f, -3.1f), new Vector3(0.6f, 0.58f, -3.4f), new Vector3(0.8f, 0.58f, 2.2f),
-                new Vector3(-1.2f, 0.58f, 4.9f), new Vector3(-3.4f, 0.58f, 5.1f), new Vector3(-9.6f, 0.58f, 4.4f),
-                new Vector3(-7.0f, 0.58f, -5.2f), new Vector3(-2.0f, 0.58f, -4.9f), new Vector3(0.9f, 0.58f, -1.6f),
-                new Vector3(-8.8f, 0.58f, 0.4f),
+                new Vector2(-1.3f, 3.8f), new Vector2(-3.9f, 3.1f), new Vector2(-8.2f, 4.1f), new Vector2(-12.8f, 3.2f),
+                new Vector2(-16.2f, -1.0f), new Vector2(-8.8f, -4.2f), new Vector2(-3.6f, -3.1f), new Vector2(-0.6f, -4.4f),
+                new Vector2(-1.8f, 5.2f), new Vector2(-6.2f, 12.9f), new Vector2(-10.4f, 14.1f), new Vector2(-19.6f, 12.4f),
+                new Vector2(-24.0f, 8.2f), new Vector2(-26.0f, -0.9f), new Vector2(-29.2f, -3.6f), new Vector2(-21.8f, -6.4f),
+                new Vector2(-19.2f, -12.8f), new Vector2(-24.8f, -12.2f), new Vector2(-14.8f, -14.2f), new Vector2(-9.2f, -13.2f),
+                new Vector2(-3.4f, -12.2f), new Vector2(-1.2f, -7.8f), new Vector2(-13.4f, 8.8f), new Vector2(-16.8f, 6.8f),
+                new Vector2(-21.2f, 4.2f), new Vector2(-24.2f, 0.8f), new Vector2(-18.2f, -4.8f), new Vector2(-11.4f, -5.8f),
+                new Vector2(-7.2f, -8.8f), new Vector2(-4.8f, 8.4f), new Vector2(-8.4f, 10.2f), new Vector2(-15.2f, 11.4f),
             };
             for (int i = 0; i < tuftSpots.Length; i++)
             {
-                GameObject g = InstantiateModel("Prop_GrassTuft.fbx", $"GrassTuft_{i}", parent, tuftSpots[i], new Vector3(0f, i * 63f, 0f), Vector3.one * (0.9f + (i % 3) * 0.25f));
+                var ts = tuftSpots[i];
+                GameObject g = InstantiateModel("Prop_GrassTuft.fbx", $"GrassTuft_{i}", parent, new Vector3(ts.x, GetTerrainHeightUnity(ts.x, ts.y), ts.y), new Vector3(0f, i * 63f, 0f), Vector3.one * (0.9f + (i % 3) * 0.25f));
                 ApplyMaterialMap(g, tuftMats);
             }
 
-            // 9. Pillowy Sculpted 3D Clouds Floating Over the Twilight Horizon
+            // 9. Pillowy Sculpted 3D Clouds Floating Around the 360 Horizon
             var cloudSpecs = new (Vector3 pos, float scale, bool peach, float rotY)[]
             {
-                (new Vector3(24f, 9.2f, 12f), 1.45f, false, 15f),
-                (new Vector3(32f, 6.2f, -5f), 1.85f, true, -20f),
-                (new Vector3(21f, 11.2f, -16f), 1.35f, false, 40f),
-                (new Vector3(11f, 12.6f, 19f), 1.55f, true, -10f),
-                (new Vector3(36f, 10.5f, 22f), 2.10f, false, 30f),
-                (new Vector3(28f, 7.8f, -24f), 1.60f, true, 5f),
+                (new Vector3(36f, 11.2f, 14f), 1.75f, false, 15f),
+                (new Vector3(44f, 8.2f, -8f), 2.15f, true, -20f),
+                (new Vector3(26f, 12.6f, -28f), 1.65f, false, 40f),
+                (new Vector3(12f, 14.0f, 34f), 1.85f, true, -10f),
+                (new Vector3(-18f, 13.5f, 42f), 2.20f, false, 30f),
+                (new Vector3(-46f, 10.8f, 24f), 1.95f, true, 5f),
+                (new Vector3(-52f, 9.5f, -12f), 2.10f, false, -35f),
+                (new Vector3(-38f, 12.2f, -38f), 1.80f, true, 55f),
+                (new Vector3(-10f, 11.0f, -44f), 1.90f, false, 20f),
+                (new Vector3(38f, 12.5f, 32f), 2.30f, false, -15f),
             };
             for (int i = 0; i < cloudSpecs.Length; i++)
             {
@@ -961,7 +1205,7 @@ namespace StarFishing.Editor
             // Firefly / Stardust Motes
             GameObject firefliesGo = new GameObject("StardustFireflies_VFX");
             firefliesGo.transform.SetParent(parent, false);
-            firefliesGo.transform.position = new Vector3(-0.5f, 2.6f, 0f);
+            firefliesGo.transform.position = new Vector3(-14f, 3.2f, 0f);
             ParticleSystem ps = firefliesGo.AddComponent<ParticleSystem>();
             var main = ps.main;
             main.startLifetime = new ParticleSystem.MinMaxCurve(4.0f, 7.5f);
@@ -974,7 +1218,7 @@ namespace StarFishing.Editor
             emission.rateOverTime = 8f;
             var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Box;
-            shape.scale = new Vector3(22f, 4.5f, 16f);
+            shape.scale = new Vector3(42f, 6.0f, 38f);
             var noise = ps.noise;
             noise.enabled = true;
             noise.strength = 0.45f;
@@ -1012,7 +1256,7 @@ namespace StarFishing.Editor
 
             GameObject petalsGo = new GameObject("BlossomPetals_VFX");
             petalsGo.transform.SetParent(parent, false);
-            petalsGo.transform.position = new Vector3(-5.0f, 4.4f, 0.5f);
+            petalsGo.transform.position = new Vector3(-14f, 5.2f, 0f);
             ParticleSystem pps = petalsGo.AddComponent<ParticleSystem>();
             var pmain = pps.main;
             pmain.startLifetime = new ParticleSystem.MinMaxCurve(5.0f, 8.0f);
@@ -1025,7 +1269,7 @@ namespace StarFishing.Editor
             pem.rateOverTime = 5f;
             var pshape = pps.shape;
             pshape.shapeType = ParticleSystemShapeType.Box;
-            pshape.scale = new Vector3(12f, 1.2f, 11f);
+            pshape.scale = new Vector3(34f, 2.5f, 32f);
             var pnoise = pps.noise;
             pnoise.enabled = true;
             pnoise.strength = 0.6f;
@@ -1051,7 +1295,7 @@ namespace StarFishing.Editor
         private static StarAnglerRig BuildStarAngler3D(Dictionary<string, Material> mats)
         {
             GameObject root = new GameObject("Player_StarAngler");
-            root.transform.position = new Vector3(-1.6f, 0.63f, 0f);
+            root.transform.position = new Vector3(-2.2f, GetTerrainHeightUnity(-2.2f, 0.2f) + 0.05f, 0.2f);
             root.transform.rotation = Quaternion.Euler(0f, 90f, 0f); // Facing east down the wooden pier!
 
             CharacterController cc = root.AddComponent<CharacterController>();

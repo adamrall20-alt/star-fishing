@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aba3207748e564233ba6e7542e15dc78, type: 3}
+  m_Name: SO_Weather_VelvetEclipse
+  m_EditorClassIdentifier: StarFishing.Runtime::StarFishing.Data.WeatherSO
+  id: velvet_eclipse
+  weatherType: 3
+  displayName: Velvet Eclipse
+  bonusSummary: 'Velvet Eclipse: Boosts Mythic spawns & 3x Eclipse mutations'
+  description: Deep royal purple sky crowned by a glowing hot-pink and gold ringed moon.
+  durationSeconds: 300
+  rareAndMythicMultiplier: 2
+  commonAndUncommonMultiplier: 0.9
+  boostedMutation: 5
+  mutationWeightMultiplier: 3
+  zenithColor: {r: 0.1, g: 0.06, b: 0.24, a: 1}
+  horizonColor: {r: 0.62, g: 0.22, b: 0.68, a: 1}
+  cloudTint: {r: 0.68, g: 0.52, b: 0.88, a: 1}
+  ambientLightColor: {r: 0.72, g: 0.56, b: 0.94, a: 1}
+  icon: {fileID: 8105592173508930393, guid: 435841c631490478cb0748d4e55dabc7, type: 3}

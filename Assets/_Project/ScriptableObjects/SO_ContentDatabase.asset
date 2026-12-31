@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08b79e9bf156849e6b179112a51140df, type: 3}
+  m_Name: SO_ContentDatabase
+  m_EditorClassIdentifier: StarFishing.Runtime::StarFishing.Data.ContentDatabaseSO
+  catches:
+  - {fileID: 11400000, guid: 3d683ade93fbc4a8591a4b6bdd134d5b, type: 2}
+  - {fileID: 11400000, guid: b53429f2217ea4d14ac3e02bedaadb7d, type: 2}
+  - {fileID: 11400000, guid: f7d5533103b19441ba464243b3cbab2e, type: 2}
+  - {fileID: 11400000, guid: d9e7baf25ea8b41168415d6aa79d6c87, type: 2}
+  - {fileID: 11400000, guid: 0af92bcb7395a45e38cfbd3bbd64613b, type: 2}
+  - {fileID: 11400000, guid: bff2aba658bac4406a51f442a7fc48b5, type: 2}
+  - {fileID: 11400000, guid: 01fd059588eb64b90a0315996b9059aa, type: 2}
+  - {fileID: 11400000, guid: a1af66667a2a540a0a6fe99fd1be09c9, type: 2}
+  - {fileID: 11400000, guid: 43bae2bbaa38a4e31a01c9428b374f0f, type: 2}
+  - {fileID: 11400000, guid: f1459164ad1c745f89bee314876e895c, type: 2}
+  - {fileID: 11400000, guid: 4bcd9d4d4467c440c9e2231cb99b34cb, type: 2}
+  - {fileID: 11400000, guid: 8068b6e6211374cb481582f1e64f18aa, type: 2}
+  - {fileID: 11400000, guid: 6cf79e41e98a14d0ea7cf86c212bdfc3, type: 2}
+  - {fileID: 11400000, guid: 45347cc9fdcd44ecb82635e254f5c36d, type: 2}
+  - {fileID: 11400000, guid: 7191c26fe22554690aff984fbeffea4a, type: 2}
+  - {fileID: 11400000, guid: 40400e21d48e94940bd433c44bbcc0f9, type: 2}
+  - {fileID: 11400000, guid: 3885ea14555c04a8893658eb792c9417, type: 2}
+  - {fileID: 11400000, guid: d2587ebcc7c0048e1ad39dcc7f1b5b8e, type: 2}
+  - {fileID: 11400000, guid: 9e8aaade5b7b74d2b83fce88696f2ac5, type: 2}
+  - {fileID: 11400000, guid: aee1493f8847c4136bcb82d55dc0b794, type: 2}
+  - {fileID: 11400000, guid: 9f54fc19c872044c48138bcda0890325, type: 2}
+  - {fileID: 11400000, guid: 2ba8377e8a6134173b272e43512d1f1f, type: 2}
+  - {fileID: 11400000, guid: 7c464df17312b4e328d56423cbb1d6c3, type: 2}
+  - {fileID: 11400000, guid: 81ac95d01bdca41eaa62173ae8039fc7, type: 2}
+  rods:
+  - {fileID: 11400000, guid: 06423589b469a41a5a95a321457bf683, type: 2}
+  - {fileID: 11400000, guid: bd30880de468d4a118b265cdf2af9198, type: 2}
+  - {fileID: 11400000, guid: 3827b4a4ec79748f2ad29fe629a0a67f, type: 2}
+  - {fileID: 11400000, guid: 8ab164074bdb54cd49d34e1c18abb2ec, type: 2}
+  baits:
+  - {fileID: 11400000, guid: 0ba5d512faf724a6d95a5da95b9a8300, type: 2}
+  - {fileID: 11400000, guid: 13e45d9b7fc4943bf8ccf1eb3b20c243, type: 2}
+  - {fileID: 11400000, guid: 35e6c266205a847749510e89f6678977, type: 2}
+  - {fileID: 11400000, guid: 6315c90261269460a8dceffa149f15eb, type: 2}
+  weathers:
+  - {fileID: 11400000, guid: e658cf98b6b6e42e79af871978870007, type: 2}
+  - {fileID: 11400000, guid: bfe61818beb69481ebef108a7ed837f7, type: 2}
+  - {fileID: 11400000, guid: 8c3ebcf22133043ffbc897330c808120, type: 2}
+  - {fileID: 11400000, guid: 06c14973524d444f5b60bd456c75ca69, type: 2}
+  locations:
+  - {fileID: 11400000, guid: c53af39d0f92f4818ab5334a61a0918e, type: 2}
+  - {fileID: 11400000, guid: 0540e619615c54f8388b91e6e88976a0, type: 2}
+  - {fileID: 11400000, guid: 46e36c78682cc4621bd04e6041c92179, type: 2}
+  - {fileID: 11400000, guid: dbe0109f196b84120af5495520946cce, type: 2}
+  quests:
+  - {fileID: 11400000, guid: 996b4ba7f116d48dda5daf81f829d4c8, type: 2}
+  - {fileID: 11400000, guid: 475068e703d894aeeaedf10bb9ceba48, type: 2}
+  - {fileID: 11400000, guid: d57ea4907fa5446589ca2efc74c25357, type: 2}
+  - {fileID: 11400000, guid: 016cef1c0a9e4472986ad7f2be88ec4f, type: 2}
+  - {fileID: 11400000, guid: 16a309c04692342c694d744a52ff9f6d, type: 2}
+  - {fileID: 11400000, guid: 0ea6418a324d04ccdb1102a824d209a2, type: 2}

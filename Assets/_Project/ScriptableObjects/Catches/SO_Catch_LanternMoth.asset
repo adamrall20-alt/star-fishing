@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a499d6d69ab844ee593fc5537df74c0c, type: 3}
+  m_Name: SO_Catch_LanternMoth
+  m_EditorClassIdentifier: StarFishing.Runtime::StarFishing.Data.StarCatchSO
+  id: lantern_moth
+  displayName: Lantern Moth
+  location: 0
+  rarity: 0
+  aiPattern: 0
+  minWeightKg: 0.1
+  maxWeightKg: 0.45
+  baseValueStarbits: 22
+  spawnWeight: 30
+  difficulty: 0.5
+  preferredWeather: 0
+  hasPreferredWeather: 0
+  requiresPreferredWeather: 0
+  flavorText: A plump pastel-pink moth that carries a tiny amber orb above the water.
+  illustration: {fileID: 2166403189000128963, guid: dc35f02fe56ef4f48ae4d934cd3f6871, type: 3}

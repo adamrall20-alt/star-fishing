@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e5f08efb75384f1f90475eb7a3852d9, type: 3}
+  m_Name: SO_Location_PrismLake
+  m_EditorClassIdentifier: StarFishing.Runtime::StarFishing.Data.LocationSO
+  id: prism_lake
+  locationId: 2
+  displayName: Prism Lake
+  description: High-altitude mirror lake crossed by an arched wooden footbridge and ringed by glowing crystal pines.
+  unlockedByDefault: 0
+  requiredQuestId: q2_warming_the_wick
+  catchPool:
+  - {fileID: 11400000, guid: 6cf79e41e98a14d0ea7cf86c212bdfc3, type: 2}
+  - {fileID: 11400000, guid: 45347cc9fdcd44ecb82635e254f5c36d, type: 2}
+  - {fileID: 11400000, guid: 7191c26fe22554690aff984fbeffea4a, type: 2}
+  - {fileID: 11400000, guid: 40400e21d48e94940bd433c44bbcc0f9, type: 2}
+  - {fileID: 11400000, guid: 3885ea14555c04a8893658eb792c9417, type: 2}
+  - {fileID: 11400000, guid: d2587ebcc7c0048e1ad39dcc7f1b5b8e, type: 2}
+  fishingSpotNames:
+  - Bridge Arch
+  - Crystal Cove

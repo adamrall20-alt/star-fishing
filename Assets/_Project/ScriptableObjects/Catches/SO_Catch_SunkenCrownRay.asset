@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a499d6d69ab844ee593fc5537df74c0c, type: 3}
+  m_Name: SO_Catch_SunkenCrownRay
+  m_EditorClassIdentifier: StarFishing.Runtime::StarFishing.Data.StarCatchSO
+  id: sunken_crown_ray
+  displayName: Sunken Crown Ray
+  location: 0
+  rarity: 3
+  aiPattern: 3
+  minWeightKg: 3.2
+  maxWeightKg: 8.5
+  baseValueStarbits: 380
+  spawnWeight: 2.2
+  difficulty: 1.65
+  preferredWeather: 3
+  hasPreferredWeather: 1
+  requiresPreferredWeather: 0
+  flavorText: A luminous violet manta ray trailing golden constellations beneath the lighthouse.
+  illustration: {fileID: 21300000, guid: 2f8825adbd015458ea7d40a8d46d3662, type: 3}

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a499d6d69ab844ee593fc5537df74c0c, type: 3}
+  m_Name: SO_Catch_CottonCandyWhale
+  m_EditorClassIdentifier: StarFishing.Runtime::StarFishing.Data.StarCatchSO
+  id: cotton_candy_whale
+  displayName: Cotton-Candy Whale
+  location: 1
+  rarity: 3
+  aiPattern: 3
+  minWeightKg: 6
+  maxWeightKg: 14.5
+  baseValueStarbits: 440
+  spawnWeight: 2.2
+  difficulty: 1.72
+  preferredWeather: 0
+  hasPreferredWeather: 1
+  requiresPreferredWeather: 0
+  flavorText: A miniature pastel-pink and violet sky-whale spraying warm star mist.
+  illustration: {fileID: 8829635881389968090, guid: ee06b2048b66e40278f1374f4d94d6f1, type: 3}

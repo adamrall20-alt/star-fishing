@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6aa1b327d7eb44ee6a4c6d50e8053d3c, type: 3}
+  m_Name: SO_Rod_DriftwoodLantern
+  m_EditorClassIdentifier: StarFishing.Runtime::StarFishing.Data.RodSO
+  id: driftwood_lantern
+  displayName: Driftwood Lantern Rod
+  description: A cozy starter rod hung with a warm brass lantern. Balanced and reliable.
+  priceStarbits: 0
+  unlockedByDefault: 1
+  requiredQuestId: 
+  lanternZoneWidthBonus: 0
+  controlSmoothing: 0
+  luckBonus: 0
+  mutationChanceBonus: 0
+  dashResistance: 0
+  lineGlowColor: {r: 1, g: 0.83, b: 0.28, a: 1}
+  icon: {fileID: 7642205195357705892, guid: 8763357f49ff04195ab931785650dfaf, type: 3}

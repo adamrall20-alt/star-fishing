@@ -87,12 +87,12 @@ These details apply across the entire Beta and are built incrementally in the mi
 **Goal:** Build the clean C# backbone for all 24 catches, 6 mutations, 4 rods, 4 baits, inventory, and persistent saving.
 
 ### Tasks
-- [ ] Create `ScriptableObject` schemas: `StarCatchSO`, `RodSO`, `BaitSO`, `WeatherSO`, `LocationSO`, `QuestSO`
-- [ ] Populate all **24 `SO_Catch_*` assets**, **4 `SO_Rod_*` assets**, **4 `SO_Bait_*` assets**, and **4 `SO_Weather_*` assets** with balanced stats, weights, and flavor text
-- [ ] Implement `InventoryManager` (stackable baits, individual caught fish instances with weight + mutation + favorite flag, Starbit wallet)
-- [ ] Implement `StarAtlasManager` (tracks discovered species, heaviest weight, discovered mutations, completion %)
-- [ ] Implement `SaveSystem` (JSON local save + WebGL persistence, auto-save on catch/purchase/quest, manual "Save Now" hook, graceful fallback if save is missing/corrupt)
-- [ ] Add EditMode unit tests for `InventoryManager`, `StarAtlasManager`, and `SaveSystem`
+- [x] Create `ScriptableObject` schemas: `StarCatchSO`, `RodSO`, `BaitSO`, `WeatherSO`, `LocationSO`, `QuestSO`
+- [x] Populate all **24 `SO_Catch_*` assets**, **4 `SO_Rod_*` assets**, **4 `SO_Bait_*` assets**, and **4 `SO_Weather_*` assets** with balanced stats, weights, and flavor text
+- [x] Implement `InventoryManager` (stackable baits, individual caught fish instances with weight + mutation + favorite flag, Starbit wallet)
+- [x] Implement `StarAtlasManager` (tracks discovered species, heaviest weight, discovered mutations, completion %)
+- [x] Implement `SaveSystem` (JSON local save + WebGL persistence, auto-save on catch/purchase/quest, manual "Save Now" hook, graceful fallback if save is missing/corrupt)
+- [x] Add EditMode unit tests for `InventoryManager`, `StarAtlasManager`, and `SaveSystem`
 
 ### Assets Needed for M2
 - Placeholder icon set (colored star silhouettes by rarity: Common / Uncommon / Rare / Mythic) so UI lists work cleanly before final art

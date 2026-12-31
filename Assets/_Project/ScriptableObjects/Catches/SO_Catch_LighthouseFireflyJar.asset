@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a499d6d69ab844ee593fc5537df74c0c, type: 3}
+  m_Name: SO_Catch_LighthouseFireflyJar
+  m_EditorClassIdentifier: StarFishing.Runtime::StarFishing.Data.StarCatchSO
+  id: lighthouse_firefly_jar
+  displayName: Lighthouse Firefly-Jar
+  location: 0
+  rarity: 2
+  aiPattern: 2
+  minWeightKg: 0.5
+  maxWeightKg: 1.4
+  baseValueStarbits: 135
+  spawnWeight: 7
+  difficulty: 1.2
+  preferredWeather: 2
+  hasPreferredWeather: 1
+  requiresPreferredWeather: 0
+  flavorText: A floating glass bottle housing miniature constellation sprites.
+  illustration: {fileID: -5778902693932175480, guid: cb986d80b0a114b4ea2452b60768489b, type: 3}

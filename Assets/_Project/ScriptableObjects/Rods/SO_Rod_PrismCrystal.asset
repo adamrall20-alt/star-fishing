@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6aa1b327d7eb44ee6a4c6d50e8053d3c, type: 3}
+  m_Name: SO_Rod_PrismCrystal
+  m_EditorClassIdentifier: StarFishing.Runtime::StarFishing.Data.RodSO
+  id: prism_crystal
+  displayName: Prism Crystal Rod
+  description: Refracts starlight into +25% mutation chance with a sparkling cyan-magenta line.
+  priceStarbits: 1800
+  unlockedByDefault: 0
+  requiredQuestId: 
+  lanternZoneWidthBonus: 0.05
+  controlSmoothing: 0.2
+  luckBonus: 0.12
+  mutationChanceBonus: 0.25
+  dashResistance: 0.2
+  lineGlowColor: {r: 0.32, g: 0.82, b: 0.96, a: 1}
+  icon: {fileID: 7642205195357705892, guid: 8763357f49ff04195ab931785650dfaf, type: 3}

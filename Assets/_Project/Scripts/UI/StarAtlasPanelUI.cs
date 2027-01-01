@@ -24,6 +24,7 @@ namespace StarFishing.UI
         [SerializeField] private Button observatoryTabButton;
         [SerializeField] private Transform gridContainer;
         [SerializeField] private Sprite cardSprite;
+        [SerializeField] private Sprite fallbackStarSprite;
         [SerializeField] private Font uiFont;
 
         private LocationId _activeLocation = LocationId.StarlightPier;
@@ -101,10 +102,10 @@ namespace StarFishing.UI
             var iconGo = new GameObject("Icon", typeof(RectTransform), typeof(Image));
             iconGo.transform.SetParent(go.transform, false);
             var irt = iconGo.GetComponent<RectTransform>();
-            irt.anchorMin = irt.anchorMax = new Vector2(0.5f, 0.68f);
-            irt.sizeDelta = new Vector2(92f, 92f);
+            irt.anchorMin = irt.anchorMax = new Vector2(0.5f, 0.65f);
+            irt.sizeDelta = new Vector2(68f, 68f);
             var img = iconGo.GetComponent<Image>();
-            img.sprite = def.illustration;
+            img.sprite = def.illustration != null ? def.illustration : fallbackStarSprite;
             img.preserveAspect = true;
             img.color = discovered ? Color.white : new Color(0.17f, 0.20f, 0.40f, 0.85f);
 
@@ -114,8 +115,8 @@ namespace StarFishing.UI
                 ? $"Best: {entry.heaviestWeightKg:0.00} kg • Caught: {entry.timesCaught}"
                 : (def.hasPreferredWeather ? $"Hint: {def.rarity} • {def.preferredWeather}" : $"Hint: {def.rarity}");
 
-            CreateLabel(go.transform, f, title, 18, FontStyle.Bold, InkBrown, new Vector2(0f, -28f), new Vector2(210f, 28f));
-            CreateLabel(go.transform, f, sub, 13, FontStyle.Normal, discovered ? InkBrown : DeepIndigo, new Vector2(0f, -54f), new Vector2(210f, 24f));
+            CreateLabel(go.transform, f, title, 17, FontStyle.Bold, InkBrown, new Vector2(0f, -22f), new Vector2(200f, 26f));
+            CreateLabel(go.transform, f, sub, 12, FontStyle.Normal, discovered ? InkBrown : DeepIndigo, new Vector2(0f, -46f), new Vector2(200f, 22f));
 
             if (discovered && entry.discoveredMutations != null && entry.discoveredMutations.Count > 0)
             {
@@ -125,8 +126,8 @@ namespace StarFishing.UI
                     if (m > 0) muts += ", ";
                     muts += MutationRoller.GetDisplayName(entry.discoveredMutations[m]);
                 }
-                CreateLabel(go.transform, f, $"Mutations: {muts}", 12, FontStyle.Bold, new Color(0.55f, 0.25f, 0.55f, 1f),
-                    new Vector2(0f, -76f), new Vector2(210f, 22f));
+                CreateLabel(go.transform, f, $"Mutations: {muts}", 11, FontStyle.Bold, new Color(0.55f, 0.25f, 0.55f, 1f),
+                    new Vector2(0f, -66f), new Vector2(200f, 20f));
             }
         }
 

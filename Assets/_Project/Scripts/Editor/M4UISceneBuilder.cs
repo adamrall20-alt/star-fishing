@@ -58,21 +58,34 @@ namespace StarFishing.Editor
                     importer.textureType = TextureImporterType.Sprite;
                     dirty = true;
                 }
-                if (Mathf.Abs(importer.spritePixelsPerUnit - 100f) > 0.01f)
-                {
-                    importer.spritePixelsPerUnit = 100f;
-                    dirty = true;
-                }
-
+                float targetPpu = 100f;
                 Vector4 border = Vector4.zero;
                 if (path.EndsWith("ui_panel_cloud_large.png"))
-                    border = new Vector4(110f, 110f, 110f, 110f);
+                {
+                    targetPpu = 160f;
+                    border = new Vector4(108f, 108f, 108f, 108f);
+                }
                 else if (path.EndsWith("ui_panel_cloud_card.png"))
+                {
+                    targetPpu = 200f;
                     border = new Vector4(84f, 84f, 84f, 84f);
+                }
                 else if (path.EndsWith("ui_bubble_dialogue.png"))
-                    border = new Vector4(84f, 64f, 84f, 64f);
+                {
+                    targetPpu = 180f;
+                    border = new Vector4(80f, 56f, 80f, 56f);
+                }
                 else if (path.Contains("ui_pill_"))
-                    border = new Vector4(96f, 44f, 96f, 44f);
+                {
+                    targetPpu = 260f;
+                    border = new Vector4(86f, 24f, 86f, 24f);
+                }
+
+                if (Mathf.Abs(importer.spritePixelsPerUnit - targetPpu) > 0.01f)
+                {
+                    importer.spritePixelsPerUnit = targetPpu;
+                    dirty = true;
+                }
 
                 if (border != Vector4.zero && importer.spriteBorder != border)
                 {
@@ -307,21 +320,21 @@ namespace StarFishing.Editor
             Text locText = CreateText("LocationText", locPill.transform, bodyFont, "Starlight Pier", 22, FontStyle.Bold, InkBrown);
 
             // Top-Right: 5 Quick Menu Pills + Active Quest Mini-Card
-            (Button bagBtn, GameObject bagDot) = CreateHudIconButton("BagButton", canvasGo.transform, pillMint, LoadSprite($"{UiArtDir}/ui_icon_bag.png"), new Vector2(-340f, -30f));
-            (Button atlasBtn, GameObject atlasDot) = CreateHudIconButton("AtlasButton", canvasGo.transform, pillPink, LoadSprite($"{UiArtDir}/ui_icon_atlas.png"), new Vector2(-264f, -30f));
-            (Button questsBtn, _) = CreateHudIconButton("QuestsButton", canvasGo.transform, pillLav, LoadSprite($"{UiArtDir}/ui_icon_quests.png"), new Vector2(-188f, -30f));
-            (Button mapBtn, _) = CreateHudIconButton("MapButton", canvasGo.transform, pillGold, LoadSprite($"{UiArtDir}/ui_icon_map.png"), new Vector2(-112f, -30f));
-            (Button pauseBtn, _) = CreateHudIconButton("PauseButton", canvasGo.transform, pillMint, LoadSprite($"{UiArtDir}/ui_icon_pause.png"), new Vector2(-36f, -30f));
+            (Button bagBtn, GameObject bagDot) = CreateHudIconButton("BagButton", canvasGo.transform, pillMint, LoadSprite($"{UiArtDir}/ui_icon_bag.png"), new Vector2(-360f, -30f));
+            (Button atlasBtn, GameObject atlasDot) = CreateHudIconButton("AtlasButton", canvasGo.transform, pillPink, LoadSprite($"{UiArtDir}/ui_icon_atlas.png"), new Vector2(-280f, -30f));
+            (Button questsBtn, _) = CreateHudIconButton("QuestsButton", canvasGo.transform, pillLav, LoadSprite($"{UiArtDir}/ui_icon_quests.png"), new Vector2(-200f, -30f));
+            (Button mapBtn, _) = CreateHudIconButton("MapButton", canvasGo.transform, pillGold, LoadSprite($"{UiArtDir}/ui_icon_map.png"), new Vector2(-120f, -30f));
+            (Button pauseBtn, _) = CreateHudIconButton("PauseButton", canvasGo.transform, pillMint, LoadSprite($"{UiArtDir}/ui_icon_pause.png"), new Vector2(-40f, -30f));
 
-            GameObject questCard = CreateSlicedImage("ActiveQuestMiniCard", canvasGo.transform, cloudCard, Color.white, new Vector2(320f, 108f));
-            AnchorTopRight(questCard.GetComponent<RectTransform>(), new Vector2(-36f, -106f));
-            Button qColBtn = CreateMenuButton("CollapseBtn", questCard.transform, pillGold, bodyFont, "—", new Vector2(124f, 34f), new Vector2(36f, 26f));
-            Text qTitle = CreateText("QuestTitle", questCard.transform, bodyFont, "First Star-Catch", 18, FontStyle.Bold, InkBrown);
-            qTitle.GetComponent<RectTransform>().anchoredPosition = new Vector2(-14f, 24f);
+            GameObject questCard = CreateSlicedImage("ActiveQuestMiniCard", canvasGo.transform, cloudCard, Color.white, new Vector2(340f, 126f));
+            AnchorTopRight(questCard.GetComponent<RectTransform>(), new Vector2(-36f, -104f));
+            Button qColBtn = CreateMenuButton("CollapseBtn", questCard.transform, pillGold, bodyFont, "—", new Vector2(108f, 28f), new Vector2(36f, 26f));
+            Text qTitle = CreateText("QuestTitle", questCard.transform, bodyFont, "First Star-Catch", 17, FontStyle.Bold, InkBrown);
+            qTitle.GetComponent<RectTransform>().anchoredPosition = new Vector2(-14f, 22f);
             GameObject qBody = new GameObject("QuestBody", typeof(RectTransform));
             qBody.transform.SetParent(questCard.transform, false);
-            Text qProg = CreateText("QuestProgress", qBody.transform, bodyFont, "Catch 0/3 Star-Catches", 16, FontStyle.Normal, InkBrown);
-            qProg.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -16f);
+            Text qProg = CreateText("QuestProgress", qBody.transform, bodyFont, "Catch 0/3 Star-Catches", 15, FontStyle.Normal, InkBrown);
+            qProg.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -14f);
 
             // Bottom-Left: Rod & Bait Pills + Quick Bait Popup
             GameObject rodPill = CreateSlicedImage("RodPill", canvasGo.transform, pillGold, CloudCream, new Vector2(260f, 52f));
@@ -343,19 +356,19 @@ namespace StarFishing.Editor
             baitVlg.childControlWidth = false;
 
             // Bottom-Right: Weather & Sky-Clock Widget + Saved Toast
-            GameObject weatherCard = CreateSlicedImage("WeatherWidget", canvasGo.transform, cloudCard, Color.white, new Vector2(280f, 86f));
+            GameObject weatherCard = CreateSlicedImage("WeatherWidget", canvasGo.transform, cloudCard, Color.white, new Vector2(310f, 104f));
             AnchorBottomRight(weatherCard.GetComponent<RectTransform>(), new Vector2(-36f, 32f));
-            GameObject wRingBg = CreateImage("RingBg", weatherCard.transform, progBg, Color.white, new Vector2(64f, 64f));
+            GameObject wRingBg = CreateImage("RingBg", weatherCard.transform, progBg, Color.white, new Vector2(58f, 58f));
             wRingBg.GetComponent<RectTransform>().anchoredPosition = new Vector2(-92f, 0f);
-            GameObject wRingFillGo = CreateImage("RingFill", wRingBg.transform, progRing, StarbitGold, new Vector2(64f, 64f));
+            GameObject wRingFillGo = CreateImage("RingFill", wRingBg.transform, progRing, StarbitGold, new Vector2(58f, 58f));
             Image wRingFill = wRingFillGo.GetComponent<Image>();
             wRingFill.type = Image.Type.Filled;
             wRingFill.fillMethod = Image.FillMethod.Radial360;
             wRingFill.fillOrigin = (int)Image.Origin360.Top;
-            Image wIcon = CreateImage("WeatherIcon", wRingBg.transform, LoadSprite($"{UiArtDir}/ui_weather_twilight.png"), Color.white, new Vector2(44f, 44f)).GetComponent<Image>();
-            Text wLabel = CreateText("WeatherLabel", weatherCard.transform, bodyFont, "Cotton-Candy Twilight", 17, FontStyle.Bold, InkBrown);
+            Image wIcon = CreateImage("WeatherIcon", wRingBg.transform, LoadSprite($"{UiArtDir}/ui_weather_twilight.png"), Color.white, new Vector2(40f, 40f)).GetComponent<Image>();
+            Text wLabel = CreateText("WeatherLabel", weatherCard.transform, bodyFont, "Cotton-Candy Twilight", 16, FontStyle.Bold, InkBrown);
             wLabel.GetComponent<RectTransform>().anchoredPosition = new Vector2(34f, 0f);
-            wLabel.GetComponent<RectTransform>().sizeDelta = new Vector2(180f, 60f);
+            wLabel.GetComponent<RectTransform>().sizeDelta = new Vector2(165f, 56f);
 
             GameObject wTooltip = CreateSlicedImage("WeatherTooltip", canvasGo.transform, cloudCard, Color.white, new Vector2(300f, 86f));
             AnchorBottomRight(wTooltip.GetComponent<RectTransform>(), new Vector2(-36f, 128f));
@@ -433,28 +446,28 @@ namespace StarFishing.Editor
         private static InventoryPanelUI BuildInventoryPanel(Transform parent, Sprite cloudLarge, Sprite cloudCard, Sprite pillGold, Sprite pillMint, Font bodyFont, Font displayFont)
         {
             GameObject overlay = CreateDimOverlay("InventoryOverlay", parent);
-            GameObject panel = CreateSlicedImage("InventoryCloudPanel", overlay.transform, cloudLarge, Color.white, new Vector2(1180f, 760f));
-            CreateText("Title", panel.transform, displayFont, "Pocket", 38, FontStyle.Bold, InkBrown).GetComponent<RectTransform>().anchoredPosition = new Vector2(-420f, 316f);
-            Text countTxt = CreateText("Count", panel.transform, bodyFont, "Catches: 0 / 100", 20, FontStyle.Bold, InkBrown);
-            countTxt.GetComponent<RectTransform>().anchoredPosition = new Vector2(220f, 316f);
-            Button closeBtn = CreateMenuButton("Close", panel.transform, pillMint, bodyFont, "Close", new Vector2(470f, 316f), new Vector2(120f, 46f));
+            GameObject panel = CreateSlicedImage("InventoryCloudPanel", overlay.transform, cloudLarge, Color.white, new Vector2(1220f, 780f));
+            CreateText("Title", panel.transform, displayFont, "Pocket", 34, FontStyle.Bold, InkBrown).GetComponent<RectTransform>().anchoredPosition = new Vector2(-370f, 286f);
+            Text countTxt = CreateText("Count", panel.transform, bodyFont, "Catches: 0 / 100", 19, FontStyle.Bold, InkBrown);
+            countTxt.GetComponent<RectTransform>().anchoredPosition = new Vector2(210f, 286f);
+            Button closeBtn = CreateMenuButton("Close", panel.transform, pillMint, bodyFont, "Close", new Vector2(430f, 286f), new Vector2(120f, 46f));
 
-            Button tCatches = CreateMenuButton("TabCatches", panel.transform, pillGold, bodyFont, "Catches", new Vector2(-420f, 246f), new Vector2(150f, 44f));
-            Button tRods = CreateMenuButton("TabRods", panel.transform, pillGold, bodyFont, "Rods", new Vector2(-255f, 246f), new Vector2(150f, 44f));
-            Button tBaits = CreateMenuButton("TabBaits", panel.transform, pillGold, bodyFont, "Baits", new Vector2(-90f, 246f), new Vector2(150f, 44f));
-            Button tItems = CreateMenuButton("TabItems", panel.transform, pillGold, bodyFont, "Items", new Vector2(75f, 246f), new Vector2(150f, 44f));
+            Button tCatches = CreateMenuButton("TabCatches", panel.transform, pillGold, bodyFont, "Catches", new Vector2(-370f, 224f), new Vector2(145f, 44f));
+            Button tRods = CreateMenuButton("TabRods", panel.transform, pillGold, bodyFont, "Rods", new Vector2(-210f, 224f), new Vector2(145f, 44f));
+            Button tBaits = CreateMenuButton("TabBaits", panel.transform, pillGold, bodyFont, "Baits", new Vector2(-50f, 224f), new Vector2(145f, 44f));
+            Button tItems = CreateMenuButton("TabItems", panel.transform, pillGold, bodyFont, "Items", new Vector2(110f, 224f), new Vector2(145f, 44f));
 
             GameObject gridGo = new GameObject("Grid", typeof(RectTransform), typeof(GridLayoutGroup));
             gridGo.transform.SetParent(panel.transform, false);
             var grt = gridGo.GetComponent<RectTransform>();
-            grt.anchoredPosition = new Vector2(-175f, -40f);
-            grt.sizeDelta = new Vector2(720f, 480f);
+            grt.anchoredPosition = new Vector2(-165f, -45f);
+            grt.sizeDelta = new Vector2(680f, 450f);
             var glg = gridGo.GetComponent<GridLayoutGroup>();
-            glg.cellSize = new Vector2(168f, 148f);
-            glg.spacing = new Vector2(12f, 12f);
+            glg.cellSize = new Vector2(160f, 142f);
+            glg.spacing = new Vector2(10f, 10f);
 
-            GameObject detail = CreateSlicedImage("DetailPane", panel.transform, cloudCard, CloudCream, new Vector2(340f, 490f));
-            detail.GetComponent<RectTransform>().anchoredPosition = new Vector2(380f, -40f);
+            GameObject detail = CreateSlicedImage("DetailPane", panel.transform, cloudCard, CloudCream, new Vector2(320f, 460f));
+            detail.GetComponent<RectTransform>().anchoredPosition = new Vector2(355f, -45f);
             Image dIcon = CreateImage("Icon", detail.transform, null, Color.white, new Vector2(140f, 140f)).GetComponent<Image>();
             dIcon.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, 145f);
             Text dTitle = CreateText("Title", detail.transform, displayFont, "", 24, FontStyle.Bold, InkBrown);
@@ -496,25 +509,25 @@ namespace StarFishing.Editor
         private static StarAtlasPanelUI BuildAtlasPanel(Transform parent, Sprite cloudLarge, Sprite cloudCard, Sprite pillGold, Sprite pillMint, Font bodyFont, Font displayFont)
         {
             GameObject overlay = CreateDimOverlay("AtlasOverlay", parent);
-            GameObject panel = CreateSlicedImage("AtlasCloudPanel", overlay.transform, cloudLarge, Color.white, new Vector2(1180f, 760f));
-            CreateText("Title", panel.transform, displayFont, "Star Atlas", 38, FontStyle.Bold, InkBrown).GetComponent<RectTransform>().anchoredPosition = new Vector2(-410f, 316f);
-            Text compTxt = CreateText("Completion", panel.transform, bodyFont, "Discovered: 0 / 24 (0%)", 20, FontStyle.Bold, InkBrown);
-            compTxt.GetComponent<RectTransform>().anchoredPosition = new Vector2(180f, 316f);
-            Button closeBtn = CreateMenuButton("Close", panel.transform, pillMint, bodyFont, "Close", new Vector2(470f, 316f), new Vector2(120f, 46f));
+            GameObject panel = CreateSlicedImage("AtlasCloudPanel", overlay.transform, cloudLarge, Color.white, new Vector2(1220f, 780f));
+            CreateText("Title", panel.transform, displayFont, "Star Atlas", 34, FontStyle.Bold, InkBrown).GetComponent<RectTransform>().anchoredPosition = new Vector2(-360f, 286f);
+            Text compTxt = CreateText("Completion", panel.transform, bodyFont, "Discovered: 0 / 24 (0%)", 19, FontStyle.Bold, InkBrown);
+            compTxt.GetComponent<RectTransform>().anchoredPosition = new Vector2(180f, 286f);
+            Button closeBtn = CreateMenuButton("Close", panel.transform, pillMint, bodyFont, "Close", new Vector2(430f, 286f), new Vector2(120f, 46f));
 
-            Button tPier = CreateMenuButton("TabPier", panel.transform, pillGold, bodyFont, "Starlight Pier", new Vector2(-360f, 246f), new Vector2(210f, 44f));
-            Button tCliffs = CreateMenuButton("TabCliffs", panel.transform, pillGold, bodyFont, "Cotton-Candy Cliffs", new Vector2(-120f, 246f), new Vector2(230f, 44f));
-            Button tLake = CreateMenuButton("TabLake", panel.transform, pillGold, bodyFont, "Prism Lake", new Vector2(120f, 246f), new Vector2(210f, 44f));
-            Button tObs = CreateMenuButton("TabObs", panel.transform, pillGold, bodyFont, "Observatory", new Vector2(360f, 246f), new Vector2(210f, 44f));
+            Button tPier = CreateMenuButton("TabPier", panel.transform, pillGold, bodyFont, "Starlight Pier", new Vector2(-330f, 224f), new Vector2(195f, 44f));
+            Button tCliffs = CreateMenuButton("TabCliffs", panel.transform, pillGold, bodyFont, "Cotton-Candy Cliffs", new Vector2(-110f, 224f), new Vector2(215f, 44f));
+            Button tLake = CreateMenuButton("TabLake", panel.transform, pillGold, bodyFont, "Prism Lake", new Vector2(110f, 224f), new Vector2(195f, 44f));
+            Button tObs = CreateMenuButton("TabObs", panel.transform, pillGold, bodyFont, "Observatory", new Vector2(330f, 224f), new Vector2(195f, 44f));
 
             GameObject gridGo = new GameObject("Grid", typeof(RectTransform), typeof(GridLayoutGroup));
             gridGo.transform.SetParent(panel.transform, false);
             var grt = gridGo.GetComponent<RectTransform>();
             grt.anchoredPosition = new Vector2(0f, -45f);
-            grt.sizeDelta = new Vector2(1040f, 470f);
+            grt.sizeDelta = new Vector2(960f, 440f);
             var glg = gridGo.GetComponent<GridLayoutGroup>();
-            glg.cellSize = new Vector2(325f, 210f);
-            glg.spacing = new Vector2(18f, 18f);
+            glg.cellSize = new Vector2(305f, 200f);
+            glg.spacing = new Vector2(16f, 16f);
 
             var ui = overlay.AddComponent<StarAtlasPanelUI>();
             WireSerialized(ui, so =>
@@ -528,6 +541,7 @@ namespace StarFishing.Editor
                 so.FindProperty("observatoryTabButton").objectReferenceValue = tObs;
                 so.FindProperty("gridContainer").objectReferenceValue = gridGo.transform;
                 so.FindProperty("cardSprite").objectReferenceValue = cloudCard;
+                so.FindProperty("fallbackStarSprite").objectReferenceValue = LoadSprite($"{UiArtDir}/ui_icon_star_fav.png");
                 so.FindProperty("uiFont").objectReferenceValue = bodyFont;
             });
             return ui;
@@ -668,10 +682,10 @@ namespace StarFishing.Editor
 
         private static (Button btn, GameObject dot) CreateHudIconButton(string name, Transform parent, Sprite pillSprite, Sprite iconSprite, Vector2 anchoredPos)
         {
-            GameObject go = CreateSlicedImage(name, parent, pillSprite, Color.white, new Vector2(64f, 64f));
+            GameObject go = CreateSlicedImage(name, parent, pillSprite, Color.white, new Vector2(74f, 58f));
             AnchorTopRight(go.GetComponent<RectTransform>(), anchoredPos);
             Button btn = go.AddComponent<Button>();
-            CreateImage("Icon", go.transform, iconSprite, Color.white, new Vector2(36f, 36f));
+            CreateImage("Icon", go.transform, iconSprite, Color.white, new Vector2(34f, 34f));
 
             GameObject dot = CreateImage("UnreadDot", go.transform, null, BerryPink, new Vector2(14f, 14f));
             RectTransform drt = dot.GetComponent<RectTransform>();

@@ -315,8 +315,8 @@ namespace StarFishing.UI
                 var iconGo = new GameObject("Icon", typeof(RectTransform), typeof(Image));
                 iconGo.transform.SetParent(go.transform, false);
                 var irt = iconGo.GetComponent<RectTransform>();
-                irt.anchorMin = irt.anchorMax = new Vector2(0.5f, 0.66f);
-                irt.sizeDelta = new Vector2(72f, 72f);
+                irt.anchorMin = irt.anchorMax = new Vector2(0.5f, 0.67f);
+                irt.sizeDelta = new Vector2(58f, 58f);
                 var iimg = iconGo.GetComponent<Image>();
                 iimg.sprite = icon;
                 iimg.preserveAspect = true;
@@ -329,12 +329,12 @@ namespace StarFishing.UI
                 var frt = favGo.GetComponent<RectTransform>();
                 frt.anchorMin = frt.anchorMax = new Vector2(1f, 1f);
                 frt.anchoredPosition = new Vector2(-18f, -18f);
-                frt.sizeDelta = new Vector2(26f, 26f);
+                frt.sizeDelta = new Vector2(22f, 22f);
                 favGo.GetComponent<Image>().sprite = starFavSprite;
             }
 
-            CreateSlotText("Title", go.transform, title, 16, FontStyle.Bold, new Vector2(0f, -24f), new Vector2(154f, 28f));
-            CreateSlotText("Sub", go.transform, subtitle, 13, FontStyle.Normal, new Vector2(0f, -48f), new Vector2(154f, 22f));
+            CreateSlotText("Title", go.transform, title, 13, FontStyle.Bold, new Vector2(0f, -20f), new Vector2(120f, 22f));
+            CreateSlotText("Sub", go.transform, subtitle, 11, FontStyle.Normal, new Vector2(0f, -40f), new Vector2(120f, 20f));
         }
 
         private void CreateSlotText(string name, Transform parent, string text, int size, FontStyle style, Vector2 pos, Vector2 sizeDelta)
@@ -342,12 +342,16 @@ namespace StarFishing.UI
             var go = new GameObject(name, typeof(RectTransform), typeof(Text));
             go.transform.SetParent(parent, false);
             var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.anchoredPosition = pos;
             rt.sizeDelta = sizeDelta;
             var t = go.GetComponent<Text>();
             t.font = uiFont != null ? uiFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             t.text = text;
             t.fontSize = size;
+            t.resizeTextForBestFit = true;
+            t.resizeTextMinSize = 9;
+            t.resizeTextMaxSize = size;
             t.fontStyle = style;
             t.alignment = TextAnchor.MiddleCenter;
             t.color = InkBrown;

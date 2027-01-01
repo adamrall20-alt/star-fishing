@@ -1,6 +1,6 @@
 # Star Fishing! — Project Status
 
-**Current Phase:** M3 Complete (Walkable Town Hub & Interaction System) — Ready for M4 (Soft Cloudy UI, Menus, Pause Screen & HUD)  
+**Current Phase:** M4 Implemented (Soft Cloudy UI, Menus, Pause Screen & HUD) — Ready for Unity Editor Scene Build & Playtest  
 **Engine:** Unity 6 (`6000.7.1f1`) — **3D URP** (Walkable 3D Chibi Diorama + 2D Cloudy UI & Catch Illustrations)  
 **Target:** Beta v0.1 (WebGL + macOS/Windows)
 
@@ -28,9 +28,16 @@
   - **Surface-Aware Footsteps:** `PlayerFootstepAudio` with 3 synthesized placeholder `.wav` clips (`sfx_footstep_grass.wav`, `sfx_footstep_stone.wav`, `sfx_footstep_wood.wav`) triggered by `PlayerController3D`.
   - **46 / 46 Unity EditMode unit tests passing** (including `InteractionSystemTests`).
 
+- [x] **M4 Implemented (Soft Cloudy UI, Menus, Pause Screen & HUD):**
+  - **Soft Cloudy UI Sprites & Fonts (`Tools/UI/generate_m4_ui_assets.py`, `Assets/_Project/Art/UI/`, `Assets/_Project/UI/Fonts/`):** Generated 21 Animal Crossing–inspired cream-cloud panels, bubbly pastel pills, `ui_logo_star_fishing.png`, `ui_cloud_wipe_puff.png`, 8 HUD/menu icons, and 4 weather icons; downloaded `Fredoka-Bold.ttf` & `Nunito-Bold.ttf`.
+  - **Core Session & Pure C# UI Models (`GameSessionManager.cs`, `M4UIModels.cs`, `SaveData.cs`):** Persistent `DontDestroyOnLoad` session manager wiring `InventoryManager`, `StarAtlasManager`, `SaveSystem` auto-save, `WeatherClockModel` (5-min rotation), `OnboardingController` (3-step guide), `UIPanelRouter`, `ToastQueueModel`, and `GameSettingsUtility`.
+  - **Menus, HUD & Transitions (`BootSceneController.cs`, `MainMenuController.cs`, `GameHUDController.cs`, `InventoryPanelUI.cs`, `StarAtlasPanelUI.cs`, `QuestsAndMapPanelUI.cs`, `PauseMenuUI.cs`, `SettingsPanelUI.cs`, `OnboardingCardUI.cs`, `CloudWipeTransition.cs`):** Complete `MainMenu`, Top-Left Starbit/Location pills, Top-Right 5-button quick menu + collapsible Quest mini-card, Bottom-Left Rod/Bait pills + quick-bait selector, Bottom-Right Weather & Sky-Clock widget + `"Saved ★"` toast, 4-tab Pocket, 24-slot Star Atlas, Pause/Settings/Controls, and Cloud-Wipe scene transitions.
+  - **Editor Scene Builder & Tests (`M4UISceneBuilder.cs`, `M4UISystemTests.cs`):** Added `Star Fishing/Build M4 UI, MainMenu & Boot Scenes` menu item and 6 EditMode unit tests.
+
 ## Next Up
 
-- **M4 — Soft Cloudy UI, Menus, Pause Screen & HUD:** Title screen (`MainMenu.unity`), full HUD, Pocket/Inventory panel, Star Atlas panel, Pause screen, Settings, and cloud-wipe transitions.
+- **Run `Star Fishing → Build M4 UI, MainMenu & Boot Scenes`** in the open Unity Editor to generate `Boot.unity`, `MainMenu.unity`, and upgrade `World_Beta.unity` with `M4_HUD_Canvas`, then run EditMode tests in Test Runner.
+- **M5 — Dynamic Muse-Dash Sky Lighting, Weather & Mutation Shaders:** `WeatherManager` sky/light interpolation, 2D/3D lighting & bloom polish, water reflections, and 6 mutation shaders.
 
 ## Known Issues / Notes
 

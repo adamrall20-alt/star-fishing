@@ -69,7 +69,7 @@ namespace StarFishing.Fishing
         {
             if (clip == null || sfxSource == null) return;
             sfxSource.pitch = pitch;
-            sfxSource.PlayOneShot(clip, volume);
+            sfxSource.PlayOneShot(clip, volume * StarFishing.Core.GameSessionManager.EffectiveSfxVolume);
         }
     }
 }

@@ -127,21 +127,21 @@ These details apply across the entire Beta and are built incrementally in the mi
 **Goal:** Implement the complete Animal Crossing–inspired soft cream-cloud UI and every menu screen.
 
 ### Tasks
-- [ ] **Title Screen (`MainMenu.unity`):**
+- [x] **Title Screen (`MainMenu.unity`):**
   - Animated twilight sky with drifting pink/purple clouds, twinkling stars, and gentle shooting stars
   - **Star Fishing!** illustrated logo + `v0.1 Beta` corner badge
   - Bubbly pastel buttons: `Continue` (hidden if no save), `New Journey`, `Settings`, `Credits`
-- [ ] **In-Game HUD:**
+- [x] **In-Game HUD:**
   - Top-Left: Starbit Gold Pill + Location Name Pill
   - Top-Right: 5 circular pastel menu buttons (`Bag`, `Atlas`, `Quests`, `Map`, `Pause`) + collapsible Active Quest Mini-Card
   - Bottom-Left: Equipped Rod & Bait pills (with bait count & quick-swap popup)
   - Bottom-Right: **Weather & Sky-Clock Widget** (weather icon, tooltip with active bonuses, countdown ring) + **"Saved ★"** auto-save toast
-- [ ] **Inventory ("Pocket") Cloud Panel:** Curved Animal Crossing–style cream-cloud grid, tabs (`Catches`, `Rods`, `Baits`, `Items`), favorite star toggle, inspect tooltip
-- [ ] **Star Atlas Panel:** 4 location tabs, 24 catch slots (silhouetted `???` with weather/location hint until caught), shows best weight & mutation badges
-- [ ] **Pause Screen (`Esc`):** Soft twilight blur overlay + cream-cloud card (`Resume`, `Settings`, `Controls`, `Save Now`, `Title Screen`)
-- [ ] **Settings Panel:** Master / Music / SFX volume sliders, Fullscreen toggle, Bloom & Screen Shake toggles
-- [ ] **Onboarding & Edge-Case Toasts:** 3-step cozy first-time tutorial cards (Move → Cast → Sell/Upgrade) + soft warnings (`Out of bait!`, `Bag full!`)
-- [ ] **Cloud-Wipe Scene/Area Transition:** Puffy pastel cloud sweep animation when moving between menus or locations
+- [x] **Inventory ("Pocket") Cloud Panel:** Curved Animal Crossing–style cream-cloud grid, tabs (`Catches`, `Rods`, `Baits`, `Items`), favorite star toggle, inspect tooltip
+- [x] **Star Atlas Panel:** 4 location tabs, 24 catch slots (silhouetted `???` with weather/location hint until caught), shows best weight & mutation badges
+- [x] **Pause Screen (`Esc`):** Soft twilight blur overlay + cream-cloud card (`Resume`, `Settings`, `Controls`, `Save Now`, `Title Screen`)
+- [x] **Settings Panel:** Master / Music / SFX volume sliders, Fullscreen toggle, Bloom & Screen Shake toggles
+- [x] **Onboarding & Edge-Case Toasts:** 3-step cozy first-time tutorial cards (Move → Cast → Sell/Upgrade) + soft warnings (`Out of bait!`, `Bag full!`)
+- [x] **Cloud-Wipe Scene/Area Transition:** Puffy pastel cloud sweep animation when moving between menus or locations
 
 ### Assets Needed for M4
 - **Logo & Fonts:**

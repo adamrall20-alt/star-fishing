@@ -16,6 +16,7 @@ namespace StarFishing.Player
         [SerializeField] private FishingStateMachine fishingStateMachine;
         [SerializeField] private StarAnglerAnimator anglerAnimator;
 
+        public bool ExternalInputLocked { get; set; }
         public WorldInteractable ActiveTarget { get; private set; }
         public bool IsInspecting { get; private set; }
         public WorldInteractable InspectingTarget { get; private set; }
@@ -63,7 +64,7 @@ namespace StarFishing.Player
             }
 
             bool isFishing = fishingStateMachine != null && fishingStateMachine.CurrentState != FishingState.Idle;
-            if (isFishing)
+            if (ExternalInputLocked || isFishing)
             {
                 SetActiveTarget(null);
                 return;

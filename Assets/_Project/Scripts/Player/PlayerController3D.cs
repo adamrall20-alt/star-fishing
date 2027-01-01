@@ -30,6 +30,7 @@ namespace StarFishing.Player
         [SerializeField] private PlayerFootstepAudio footstepAudio;
         [SerializeField] private CozyFollowCamera3D followCamera;
 
+        public bool ExternalInputLocked { get; set; }
         public bool IsMoving { get; private set; }
         public float NormalizedMoveSpeed { get; private set; }
         public bool CanFishHere { get; private set; }
@@ -65,7 +66,7 @@ namespace StarFishing.Player
             bool isFishingLocked = fishingStateMachine != null && fishingStateMachine.CurrentState != FishingState.Idle;
             bool isInspectLocked = interactionController != null && interactionController.IsInputLocked;
 
-            if (isFishingLocked || isInspectLocked)
+            if (ExternalInputLocked || isFishingLocked || isInspectLocked)
             {
                 IsMoving = false;
                 NormalizedMoveSpeed = 0f;

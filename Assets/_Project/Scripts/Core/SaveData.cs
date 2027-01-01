@@ -12,6 +12,7 @@ namespace StarFishing.Core
         public float sfxVolume = 0.9f;
         public bool bloomEnabled = true;
         public bool screenShakeEnabled = true;
+        public bool fullscreenEnabled = true;
     }
 
     [Serializable]
@@ -27,6 +28,8 @@ namespace StarFishing.Core
         public InventorySaveData inventory = new InventorySaveData();
         public AtlasSaveData atlas = new AtlasSaveData();
         public AudioSettingsSaveData settings = new AudioSettingsSaveData();
+        public int onboardingStep = 0;
+        public bool onboardingCompleted = false;
 
         public static SaveData CreateDefault()
         {

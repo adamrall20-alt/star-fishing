@@ -54,7 +54,7 @@ namespace StarFishing.Player
             if (clip == null || audioSource == null) return;
 
             audioSource.pitch = Random.Range(0.92f, 1.08f);
-            audioSource.PlayOneShot(clip, stepVolume);
+            audioSource.PlayOneShot(clip, stepVolume * StarFishing.Core.GameSessionManager.EffectiveSfxVolume);
         }
 
         public static FootstepSurface DetectSurface(Vector3 worldPosition)

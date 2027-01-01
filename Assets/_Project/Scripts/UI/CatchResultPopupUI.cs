@@ -132,6 +132,7 @@ namespace StarFishing.UI
 
         private void UpdateStarbitsCounter()
         {
+            if (StarFishing.Core.GameSessionManager.Instance != null) return;
             if (sessionStarbitsText != null)
             {
                 sessionStarbitsText.text = $"★ {_sessionStarbits}";

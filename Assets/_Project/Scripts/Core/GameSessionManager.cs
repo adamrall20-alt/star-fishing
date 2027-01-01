@@ -14,7 +14,8 @@ namespace StarFishing.Core
     /// Persistent DontDestroyOnLoad session manager owning Inventory, StarAtlas, SaveSystem,
     /// WeatherClock, Onboarding, and Audio/Visual Settings.
     /// </summary>
-    public class GameSessionManager : MonoBehaviour
+    [Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+    public partial class GameSessionManager : MonoBehaviour
     {
         public static GameSessionManager Instance { get; private set; }
 
@@ -137,7 +138,7 @@ namespace StarFishing.Core
 
             AudioListener.volume = Settings.masterVolume;
 
-            Volume[] volumes = FindObjectsByType<Volume>(FindObjectsSortMode.None);
+            Volume[] volumes = FindObjectsByType<Volume>();
             for (int i = 0; i < volumes.Length; i++)
             {
                 if (volumes[i] != null && volumes[i].profile != null && volumes[i].profile.TryGet(out Bloom bloom))

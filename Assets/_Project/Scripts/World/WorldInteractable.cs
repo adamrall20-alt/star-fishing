@@ -15,7 +15,8 @@ namespace StarFishing.World
     /// <summary>
     /// Marks a 3D town landmark, sign, plaque, or showcase that the Star-Angler can inspect with [E].
     /// </summary>
-    public class WorldInteractable : MonoBehaviour
+    [Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+    public partial class WorldInteractable : MonoBehaviour
     {
         private static readonly List<WorldInteractable> ActiveInteractables = new List<WorldInteractable>();
         public static IReadOnlyList<WorldInteractable> All => ActiveInteractables;

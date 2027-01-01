@@ -9,7 +9,8 @@ namespace StarFishing.UI
     /// <summary>
     /// Puffy pastel Cloud-Wipe overlay for smooth scene and area transitions.
     /// </summary>
-    public class CloudWipeTransition : MonoBehaviour
+    [Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+    public partial class CloudWipeTransition : MonoBehaviour
     {
         public static CloudWipeTransition Instance { get; private set; }
 

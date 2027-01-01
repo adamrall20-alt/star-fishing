@@ -387,9 +387,9 @@ namespace StarFishing.Editor
             WireSerialized(hud, so =>
             {
                 so.FindProperty("contentDatabase").objectReferenceValue = AssetDatabase.LoadAssetAtPath<ContentDatabaseSO>(ContentDbPath);
-                so.FindProperty("fishingStateMachine").objectReferenceValue = UnityEngine.Object.FindFirstObjectByType<FishingStateMachine>();
-                so.FindProperty("playerController").objectReferenceValue = UnityEngine.Object.FindFirstObjectByType<PlayerController3D>();
-                so.FindProperty("interactionController").objectReferenceValue = UnityEngine.Object.FindFirstObjectByType<PlayerInteractionController>();
+                so.FindProperty("fishingStateMachine").objectReferenceValue = UnityEngine.Object.FindAnyObjectByType<FishingStateMachine>();
+                so.FindProperty("playerController").objectReferenceValue = UnityEngine.Object.FindAnyObjectByType<PlayerController3D>();
+                so.FindProperty("interactionController").objectReferenceValue = UnityEngine.Object.FindAnyObjectByType<PlayerInteractionController>();
                 so.FindProperty("starbitPillRect").objectReferenceValue = sbPill.GetComponent<RectTransform>();
                 so.FindProperty("starbitText").objectReferenceValue = sbText;
                 so.FindProperty("locationText").objectReferenceValue = locText;
@@ -768,7 +768,7 @@ namespace StarFishing.Editor
 
         private static void EnsureEventSystem()
         {
-            if (UnityEngine.Object.FindFirstObjectByType<EventSystem>() != null) return;
+            if (UnityEngine.Object.FindAnyObjectByType<EventSystem>() != null) return;
             new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
         }
 

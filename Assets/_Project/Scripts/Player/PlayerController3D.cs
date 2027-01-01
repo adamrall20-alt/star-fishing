@@ -45,7 +45,7 @@ namespace StarFishing.Player
             _cc = GetComponent<CharacterController>();
             if (fishingStateMachine == null)
             {
-                fishingStateMachine = FindFirstObjectByType<FishingStateMachine>();
+                fishingStateMachine = FindAnyObjectByType<FishingStateMachine>();
             }
             if (interactionController == null)
             {
@@ -57,7 +57,7 @@ namespace StarFishing.Player
             }
             if (followCamera == null)
             {
-                followCamera = FindFirstObjectByType<CozyFollowCamera3D>();
+                followCamera = FindAnyObjectByType<CozyFollowCamera3D>();
             }
         }
 

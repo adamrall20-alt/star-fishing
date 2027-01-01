@@ -34,7 +34,7 @@ namespace StarFishing.Player
         {
             if (fishingStateMachine == null)
             {
-                fishingStateMachine = FindFirstObjectByType<FishingStateMachine>();
+                fishingStateMachine = FindAnyObjectByType<FishingStateMachine>();
             }
             if (anglerAnimator == null)
             {

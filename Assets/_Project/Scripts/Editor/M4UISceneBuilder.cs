@@ -66,13 +66,13 @@ namespace StarFishing.Editor
 
                 Vector4 border = Vector4.zero;
                 if (path.EndsWith("ui_panel_cloud_large.png"))
-                    border = new Vector4(64f, 64f, 64f, 64f);
+                    border = new Vector4(110f, 110f, 110f, 110f);
                 else if (path.EndsWith("ui_panel_cloud_card.png"))
-                    border = new Vector4(56f, 56f, 56f, 56f);
+                    border = new Vector4(84f, 84f, 84f, 84f);
                 else if (path.EndsWith("ui_bubble_dialogue.png"))
-                    border = new Vector4(60f, 60f, 60f, 60f);
+                    border = new Vector4(84f, 64f, 84f, 64f);
                 else if (path.Contains("ui_pill_"))
-                    border = new Vector4(52f, 24f, 52f, 24f);
+                    border = new Vector4(96f, 44f, 96f, 44f);
 
                 if (border != Vector4.zero && importer.spriteBorder != border)
                 {
@@ -195,11 +195,10 @@ namespace StarFishing.Editor
             }
 
             // Logo
-            GameObject logoGo = CreateImage("StarFishingLogo", canvasGo.transform, logoSprite, Color.white, new Vector2(760f, 285f));
+            GameObject logoGo = CreateImage("StarFishingLogo", canvasGo.transform, logoSprite, Color.white, new Vector2(820f, 308f));
+            logoGo.GetComponent<Image>().preserveAspect = true;
             RectTransform logoRt = logoGo.GetComponent<RectTransform>();
             logoRt.anchoredPosition = new Vector2(0f, 220f);
-            Text logoTitle = CreateText("LogoTitle", logoGo.transform, displayFont, "STAR FISHING!", 68, FontStyle.Bold, InkBrown);
-            logoTitle.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -12f);
 
             // Version corner badge
             GameObject verPill = CreateSlicedImage("VersionPill", canvasGo.transform, pillLav, Color.white, new Vector2(180f, 48f));

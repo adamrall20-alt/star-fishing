@@ -79,15 +79,11 @@ def make_rounded_panel(w: int, h: int, radius: int, fill, hi_fill, outline, outl
     d = ImageDraw.Draw(img)
     pad = outline_w * s + 6
     box = [pad, pad, w * s - pad, h * s - pad]
-    # Soft drop shadow
+    # Soft exterior drop shadow
     sh_box = [box[0], box[1] + 8, box[2], box[3] + 8]
     d.rounded_rectangle(sh_box, radius=radius * s, fill=(44, 50, 102, 48))
-    # Main body
+    # Main opaque body + crisp outline (no semi-transparent hi_box overwrite)
     d.rounded_rectangle(box, radius=radius * s, fill=fill, outline=outline, width=outline_w * s)
-    # Subtle top inner highlight
-    hi_box = [box[0] + outline_w * s + 6, box[1] + outline_w * s + 4, box[2] - outline_w * s - 6, box[1] + int((h * s) * 0.28)]
-    if hi_box[3] > hi_box[1] + 10:
-        d.rounded_rectangle(hi_box, radius=max(8, radius * s - 12), fill=(hi_fill[0], hi_fill[1], hi_fill[2], 95))
     save_aa(img, filename, s)
 
 

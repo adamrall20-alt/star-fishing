@@ -65,12 +65,14 @@ namespace StarFishing.Editor
                 }
 
                 Vector4 border = Vector4.zero;
-                if (path.EndsWith("ui_panel_cloud_large.png") || path.EndsWith("ui_panel_cloud_card.png"))
-                    border = new Vector4(48f, 48f, 48f, 48f);
+                if (path.EndsWith("ui_panel_cloud_large.png"))
+                    border = new Vector4(64f, 64f, 64f, 64f);
+                else if (path.EndsWith("ui_panel_cloud_card.png"))
+                    border = new Vector4(56f, 56f, 56f, 56f);
                 else if (path.EndsWith("ui_bubble_dialogue.png"))
-                    border = new Vector4(44f, 44f, 44f, 44f);
+                    border = new Vector4(60f, 60f, 60f, 60f);
                 else if (path.Contains("ui_pill_"))
-                    border = new Vector4(40f, 24f, 40f, 24f);
+                    border = new Vector4(52f, 24f, 52f, 24f);
 
                 if (border != Vector4.zero && importer.spriteBorder != border)
                 {
